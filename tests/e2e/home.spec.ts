@@ -37,10 +37,18 @@ test('keeps controls, cards, and viewport geometry completely stable with zero w
 }) => {
   await page.goto('/');
 
-  const gutter = await page.evaluate(
-    () => getComputedStyle(document.documentElement).scrollbarGutter,
-  );
-  expect(gutter).toBe('stable');
+  const rootOverflow = await page.evaluate(() => {
+    const style = getComputedStyle(document.documentElement);
+    return { overflowY: style.overflowY, scrollbarGutter: style.scrollbarGutter };
+  });
+  expect(rootOverflow.overflowY).toBe('scroll');
+  expect(rootOverflow.scrollbarGutter).toBe('stable');
+
+  // Verify position: sticky still holds on the top header after root overflow-y: scroll
+  await page.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
+  const headerRect = await page.locator('header.site-header').boundingBox();
+  expect(Math.abs(headerRect!.y)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 
   const segBefore = await page.locator('.wb-segmented').boundingBox();
   const pill8Before = await page.locator('[data-kb-station="8"]').evaluate((el) => ({

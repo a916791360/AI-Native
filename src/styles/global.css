@@ -12,9 +12,11 @@
 
 html {
   min-width: 320px;
-  /* clip 而不是 hidden：hidden 会让 body 成为滚动容器，粘性元素会失效。
-     scrollbar-gutter: stable 永久预留滚动条槽位，避免筛选短列表或开关抽屉时整页左右晃动。 */
-  overflow-x: clip;
+  /* 强制根视口始终保留纵向滚动条槽位（overflow-y: scroll + scrollbar-gutter: stable）：
+     仅在 html 上写 overflow-x: clip 时 overflow-y 仍为 visible，经典滚动条下 scrollbar-gutter 会失效，
+     导致切换 8 环节短/长列表时滚动条反复显隐、整页左右晃动。
+     横向裁切交给 body { overflow-x: clip }，不破坏 position: sticky。 */
+  overflow-y: scroll;
   scrollbar-gutter: stable;
   background: var(--color-black);
   color: var(--color-ink);
