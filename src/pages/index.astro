@@ -1,11 +1,147 @@
 ---
-import HomeLanding from '@/components/home/HomeLanding.astro';
+import TermDrawer from '@/components/workbench/TermDrawer.astro';
+import { sectionById } from '@/config/sections';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { loadProjectContent } from '@/lib/content/io';
+import { buildWorkbenchDataset } from '@/lib/workbench/data';
+import '@/styles/workbench.css';
+
+const section = sectionById('knowledge');
+const project = await loadProjectContent();
+const dataset = await buildWorkbenchDataset(project);
+const hotTerms = dataset.terms.filter((term) => term.tier === 'hot');
 ---
 
 <BaseLayout
-  description="面向想转岗 AI 产品经理的你：24 道判断、三层学习、13 个领域，学会判断 AI 该不该用、怎么选方案、如何落地与上线。"
+  title={section.pageTitle}
+  description={section.purpose}
   structuredDataType="CollectionPage"
 >
-  <HomeLanding />
+  <main id="main-content" class="wb-stage" data-kb-workbench>
+    <header class="kb-header">
+      <div class="kb-title-row">
+        <div class="kb-title-group">
+          <h1>{section.pageTitle}</h1>
+          <p class="kb-subtitle">
+            默认聚焦当下最火的 {dataset.hotCount} 个核心 AI 词，点击秒看 3 分钟体系拆解；搜索自动穿透全库{
+              ' '
+            }
+            {dataset.totalCount} 词兜底。
+          </p>
+        </div>
+
+        <div class="wb-segmented" role="group" aria-label="词条范围切换">
+          <button type="button" class="wb-segment-btn" data-kb-scope="hot" aria-pressed="true">
+            <span>核心热词</span>
+            <span class="wb-segment-count">{dataset.hotCount}</span>
+          </button>
+          <button type="button" class="wb-segment-btn" data-kb-scope="all" aria-pressed="false">
+            <span>全部词条</span>
+            <span class="wb-segment-count">{dataset.totalCount}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="kb-search-box" role="search">
+        <svg
+          class="kb-search-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <label class="screen-reader-only" for="wb-search-input">搜索 AI 热词或全库词条</label>
+        <input
+          id="wb-search-input"
+          class="kb-search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="搜你想弄懂的热词，如 MCP、Skill、RAG、Vibe Coding，或底层词 LoRA / 温度参数..."
+        />
+        <button type="button" class="kb-search-clear" data-kb-clear aria-label="清空搜索" hidden>
+          ✕
+        </button>
+      </div>
+
+      <div class="kb-station-strip" role="group" aria-label="按 8 个认知环节筛选">
+        <button type="button" class="kb-station-pill" data-kb-station="all" aria-pressed="true">
+          全部环节
+        </button>
+        {
+          dataset.stations.map((station) => (
+            <button
+              type="button"
+              class="kb-station-pill"
+              data-kb-station={String(station.order)}
+              aria-pressed="false"
+            >
+              <span class="kb-station-pill-num">0{station.order}</span>
+              <span>{station.short}</span>
+            </button>
+          ))
+        }
+      </div>
+    </header>
+
+    <div class="kb-status-banner" data-kb-banner role="status" aria-live="polite" hidden>
+      <span data-kb-banner-text></span>
+      <button type="button" class="kb-status-reset" data-kb-banner-reset>返回热词视图</button>
+    </div>
+
+    <section class="kb-grid" data-kb-grid aria-label="词条列表">
+      {
+        hotTerms.map((term) => {
+          const enLine =
+            term.abbreviations.length > 0
+              ? `${term.nameEn} · ${term.abbreviations.join(' / ')}`
+              : term.nameEn;
+          const firstConfusion = term.confusions[0];
+          const vsText = firstConfusion ? `vs ${firstConfusion.nameZh}` : `第 ${term.chain} 站`;
+          return (
+            <a
+              class="kb-card"
+              href={term.url}
+              data-term-card={term.id}
+              data-tier={term.tier}
+              data-chain={String(term.chain)}
+            >
+              <div class="kb-card-top">
+                <span class="kb-card-station">
+                  0{term.chain} · {term.stationShort}
+                </span>
+                <span class="kb-card-badge is-hot">核心热词</span>
+              </div>
+              <div class="kb-card-heading">
+                <h2 class="kb-card-name">{term.nameZh}</h2>
+                <span class="kb-card-en">{enLine}</span>
+              </div>
+              <p class="kb-card-summary">{term.summary}</p>
+              <div class="kb-card-foot">
+                <span class="kb-card-vs">{vsText}</span>
+                <span class="kb-card-cta">秒看 →</span>
+              </div>
+            </a>
+          );
+        })
+      }
+    </section>
+
+    <section class="kb-empty" data-kb-empty hidden>
+      <h2 data-kb-empty-title>没有找到匹配的词条</h2>
+      <p>换个关键词试试，或直接点下面当下最火的 AI 核心词：</p>
+      <div class="kb-empty-suggestions" data-kb-empty-suggestions></div>
+    </section>
+  </main>
+
+  <TermDrawer />
+
+  <script>
+    import { initKnowledgeWorkbench } from '@/scripts/workbench';
+
+    initKnowledgeWorkbench();
+  </script>
 </BaseLayout>

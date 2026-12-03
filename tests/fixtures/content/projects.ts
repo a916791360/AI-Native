@@ -1,5 +1,5 @@
 import type { ContentDocument, ProjectContent } from '../../../src/lib/content/io';
-import type { ChainStation, Domain, Relation, Route, Term } from '../../../src/lib/content/schema';
+import type { ChainStation, Domain, Relation, Term } from '../../../src/lib/content/schema';
 
 export const VERIFIED_BODY = `<h2 id="what-it-is">它是什么</h2>
 
@@ -101,38 +101,7 @@ function makeRelation(): Relation {
   };
 }
 
-function makeRoute(): ContentDocument<Route> {
-  return {
-    filePath: 'src/content/routes/test-route.mdx',
-    body: '',
-    data: {
-      id: 'test-route',
-      order: 1,
-      nameZh: '测试学习路线',
-      summary: '用于验证路线引用、重复节点与前置顺序规则的固定学习路线。',
-      audience: ['内容契约测试人员'],
-      prerequisites: [],
-      learningGoals: ['理解两项测试术语之间的依赖关系'],
-      estimatedTerms: 2,
-      chapters: [
-        {
-          id: 'foundations',
-          title: '基础章节',
-          transition: '先学习前置术语，再进入依赖它的后续概念。',
-          terms: [{ id: 'alpha-term' }, { id: 'beta-term' }],
-        },
-      ],
-      outcomes: ['能够识别并解释测试路线中的前置关系'],
-      prerequisiteExceptions: [],
-      status: 'published',
-    },
-  };
-}
-
 function makeChain(): ChainStation[] {
-  // 夹具里只有 alpha-term / beta-term 两个词条可供引用，因此每站只放一个核心词条。
-  // 真实内容的「每站 3–5 个」由 chainStationSchema 约束，而这里不经过 schema 解析。
-  // 交替引用是为了同时满足「相邻两站重叠不超过 1 个」的结构约束。
   const core = ['alpha-term', 'beta-term'];
   return Array.from({ length: 8 }, (_, index) => ({
     id: `station-${index + 1}`,
@@ -153,7 +122,6 @@ export function makeValidProject(): ProjectContent {
     terms: [makeTerm('alpha-term', '甲术语'), makeTerm('beta-term', '乙术语')],
     relations: [makeRelation()],
     catalogRelations: [],
-    routes: [makeRoute()],
   };
 }
 

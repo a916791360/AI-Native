@@ -765,3 +765,75 @@
   target: ai-governance
   type: component
   explanation: 风险管理负责识别和处置具体风险，是 AI 治理落地的一部分，但治理还包括问责、透明度与合规要求。
+
+- id: llm-precedes-reasoning-model
+  source: large-language-model
+  target: reasoning-model
+  type: prerequisite
+  explanation: 理解通用大语言模型的快思考概率续写后，才能看懂推理模型如何通过测试时计算换取复杂逻辑准确率。
+
+- id: cot-vs-reasoning-model
+  source: chain-of-thought
+  target: reasoning-model
+  type: comparison
+  explanation: 思维链提示是在提示词里手工要求分步写草稿；推理模型通过强化学习把自我验算与回溯内化进权重。
+
+- id: context-window-precedes-context-rot
+  source: context-window
+  target: context-rot
+  type: prerequisite
+  explanation: 明确上下文窗口的硬容量上限后，才能理解为何在远未撞上限时就已出现上下文腐烂与注意力稀释。
+
+- id: context-rot-motivates-context-engineering
+  source: context-rot
+  target: context-engineering
+  type: application
+  explanation: 上下文腐烂解释了无脑堆上下文为何翻车，直接驱动团队通过上下文工程做裁剪、压缩与状态隔离。
+
+- id: ai-agent-precedes-vibe-coding
+  source: ai-agent
+  target: vibe-coding
+  type: prerequisite
+  explanation: 氛围编程依赖具备读写文件、跑命令与纠错闭环的编程 Agent，离开 Agent 执行体就只剩文本补全。
+
+- id: ai-agent-precedes-multi-agent-system
+  source: ai-agent
+  target: multi-agent-system
+  type: prerequisite
+  explanation: 先跑稳单个 AI Agent 的工具与规划闭环，才值得按上下文隔离与并行互审需求拆分多智能体或子代理。
+
+- id: a2a-vs-mcp
+  source: agent-to-agent
+  target: model-context-protocol
+  type: comparison
+  explanation: MCP 解决单个 Agent 垂直连接工具与数据的标准；A2A 解决跨服务、跨厂商独立 Agent 水平委派任务的标准。
+
+- id: a2a-applied-in-multi-agent-system
+  source: agent-to-agent
+  target: multi-agent-system
+  type: application
+  explanation: 当多智能体协作跨越部门或云厂商边界需要黑盒隔离时，A2A 协议为跨系统发现与异步派单提供统一接口。
+
+- id: rag-precedes-deep-research
+  source: retrieval-augmented-generation
+  target: deep-research
+  type: prerequisite
+  explanation: 深度研究把单轮 RAG 扩展为多轮动态规划、并行检索与冲突核查的异步报告生成工作流。
+
+- id: deep-research-applies-multi-agent-system
+  source: deep-research
+  target: multi-agent-system
+  type: application
+  explanation: 工业级深度研究常采用主控规划加多个子代理并行检索压缩的架构，兼顾调研广度与主上下文纯净度。
+
+- id: moe-component-of-llm
+  source: mixture-of-experts
+  target: large-language-model
+  type: component
+  explanation: 混合专家模型是大语言模型常用的稀疏前馈架构，通过每个 Token 仅激活部分专家控制推理算力成本。
+
+- id: prompt-precedes-chain-of-thought
+  source: prompt
+  target: chain-of-thought
+  type: prerequisite
+  explanation: 掌握提示词如何约束输出后，才能利用思维链提示引导普通模型先写出中间推理步骤再落最终结论。

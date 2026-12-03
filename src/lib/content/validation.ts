@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import type { ContentDocument, ProjectContent } from './io';
-import type { Relation, Route, Term } from './schema';
+import type { Relation, Term } from './schema';
 import { isDeprecatedTerm } from './visibility';
 
 const REQUIRED_SECTIONS = [
@@ -51,10 +51,6 @@ function termFileParts(filePath: string): { domain: string; id: string } {
   const normalized = filePath.split(path.sep).join('/');
   const match = normalized.match(/src\/content\/terms\/([^/]+)\/([^/]+)\.mdx$/);
   return { domain: match?.[1] ?? '', id: match?.[2] ?? '' };
-}
-
-function routeFileId(filePath: string): string {
-  return path.basename(filePath, '.mdx');
 }
 
 function validateDomains(project: ProjectContent, diagnostics: ContentDiagnostic[]): void {
@@ -622,188 +618,6 @@ function validateRelations(project: ProjectContent, diagnostics: ContentDiagnost
   }
 }
 
-function routeTerms(route: Route): { id: string; reviewReason?: string }[] {
-  return route.chapters.flatMap((chapter) => chapter.terms);
-}
-
-function hasPrerequisiteException(route: Route, relation: Relation): boolean {
-  return route.prerequisiteExceptions.some(
-    (exception) => exception.source === relation.source && exception.target === relation.target,
-  );
-}
-
-function validateRoutes(project: ProjectContent, diagnostics: ContentDiagnostic[]): void {
-  const terms = new Map(project.terms.map((term) => [term.data.id, term.data]));
-  const routeIds = new Map<string, string>();
-  const routeOrders = new Map<number, string>();
-
-  for (const routeDocument of project.routes) {
-    const { data: route, filePath } = routeDocument;
-    const previousIdFile = routeIds.get(route.id);
-    if (previousIdFile) {
-      addDiagnostic(
-        diagnostics,
-        'ROUTE_DUPLICATE_ID',
-        filePath,
-        'id',
-        `duplicates ${previousIdFile}`,
-      );
-    }
-    routeIds.set(route.id, filePath);
-
-    const previousOrderFile = routeOrders.get(route.order);
-    if (previousOrderFile) {
-      addDiagnostic(
-        diagnostics,
-        'ROUTE_DUPLICATE_ORDER',
-        filePath,
-        'order',
-        `duplicates ${previousOrderFile}`,
-      );
-    }
-    routeOrders.set(route.order, filePath);
-
-    if (routeFileId(filePath) !== route.id) {
-      addDiagnostic(
-        diagnostics,
-        'ROUTE_FILE_ID',
-        filePath,
-        'id',
-        `must match filename ${routeFileId(filePath)}`,
-      );
-    }
-
-    for (const [index, prerequisite] of route.prerequisites.entries()) {
-      if (!terms.has(prerequisite)) {
-        addDiagnostic(
-          diagnostics,
-          'ROUTE_REFERENCE_UNKNOWN',
-          filePath,
-          `prerequisites.${index}`,
-          `unknown term ${prerequisite}`,
-        );
-      }
-    }
-
-    const steps = routeTerms(route);
-    const firstPosition = new Map<string, number>();
-    steps.forEach((step, index) => {
-      const term = terms.get(step.id);
-      if (!term) {
-        addDiagnostic(
-          diagnostics,
-          'ROUTE_REFERENCE_UNKNOWN',
-          filePath,
-          `terms.${index}.id`,
-          `unknown term ${step.id}`,
-        );
-      } else if (
-        route.status === 'published' &&
-        term.ring === 'core' &&
-        term.status !== 'verified'
-      ) {
-        addDiagnostic(
-          diagnostics,
-          'ROUTE_CORE_NOT_VERIFIED',
-          filePath,
-          `terms.${index}.id`,
-          `published route core term ${step.id} must be verified`,
-        );
-      }
-
-      if (firstPosition.has(step.id) && !step.reviewReason) {
-        addDiagnostic(
-          diagnostics,
-          'ROUTE_DUPLICATE_TERM',
-          filePath,
-          `terms.${index}`,
-          `repeated term ${step.id} requires reviewReason`,
-        );
-      }
-      if (!firstPosition.has(step.id)) firstPosition.set(step.id, index);
-    });
-
-    if (route.estimatedTerms !== firstPosition.size) {
-      addDiagnostic(
-        diagnostics,
-        'ROUTE_ESTIMATE_MISMATCH',
-        filePath,
-        'estimatedTerms',
-        `expected ${firstPosition.size} unique referenced terms`,
-      );
-    }
-
-    route.chapters.forEach((chapter, index) => {
-      if (route.status === 'published' && chapter.terms.length === 0) {
-        addDiagnostic(
-          diagnostics,
-          'ROUTE_EMPTY_CHAPTER',
-          filePath,
-          `chapters.${index}.terms`,
-          'published routes cannot contain empty chapters',
-        );
-      }
-    });
-
-    const prerequisitePairs = new Set(
-      project.relations
-        .filter((relation) => relation.type === 'prerequisite')
-        .map((relation) => `${relation.source}|${relation.target}`),
-    );
-    const exceptionPairs = new Set<string>();
-    route.prerequisiteExceptions.forEach((exception, index) => {
-      const pair = `${exception.source}|${exception.target}`;
-      if (!prerequisitePairs.has(pair)) {
-        addDiagnostic(
-          diagnostics,
-          'ROUTE_EXCEPTION_UNKNOWN',
-          filePath,
-          `prerequisiteExceptions.${index}`,
-          'must reference an existing prerequisite relation',
-        );
-      }
-      if (!firstPosition.has(exception.source) || !firstPosition.has(exception.target)) {
-        addDiagnostic(
-          diagnostics,
-          'ROUTE_EXCEPTION_OUTSIDE_ROUTE',
-          filePath,
-          `prerequisiteExceptions.${index}`,
-          'both exception endpoints must appear in the route',
-        );
-      }
-      if (exceptionPairs.has(pair)) {
-        addDiagnostic(
-          diagnostics,
-          'ROUTE_EXCEPTION_DUPLICATE',
-          filePath,
-          `prerequisiteExceptions.${index}`,
-          'duplicate prerequisite exception',
-        );
-      }
-      exceptionPairs.add(pair);
-    });
-
-    for (const relation of project.relations.filter((item) => item.type === 'prerequisite')) {
-      const sourceIndex = firstPosition.get(relation.source);
-      const targetIndex = firstPosition.get(relation.target);
-      if (
-        sourceIndex !== undefined &&
-        targetIndex !== undefined &&
-        sourceIndex > targetIndex &&
-        !hasPrerequisiteException(route, relation)
-      ) {
-        addDiagnostic(
-          diagnostics,
-          'ROUTE_PREREQUISITE_ORDER',
-          filePath,
-          'chapters',
-          `${relation.source} must appear before ${relation.target}, or declare an exception`,
-        );
-      }
-    }
-  }
-}
-
 export function validateProjectContent(project: ProjectContent): ContentDiagnostic[] {
   const diagnostics: ContentDiagnostic[] = [];
   const domainIds = new Set(project.domains.map((domain) => domain.id));
@@ -833,7 +647,6 @@ export function validateProjectContent(project: ProjectContent): ContentDiagnost
   validateChain(project, diagnostics);
   validateLookupKeys(project.terms, diagnostics);
   validateRelations(project, diagnostics);
-  validateRoutes(project, diagnostics);
 
   return diagnostics.sort((left, right) =>
     `${left.filePath}|${left.fieldPath}|${left.code}`.localeCompare(

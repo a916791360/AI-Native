@@ -29,14 +29,12 @@ describe('site metadata', () => {
 
     expect(metrics).toMatchObject({
       domainCount: 13,
-      // I6-03 起 termCount 的口径是「可独立选择的入口」，不含 150 条已废弃词条。
-      termCount: 177,
-      deprecatedTermCount: 150,
-      verifiedTermCount: 177,
-      routeCount: 5,
-      publishedRouteCount: 5,
-      relationCount: 127,
-      latestVerifiedAt: '2026-09-21',
+      chainStationCount: 8,
+      termCount: 184,
+      deprecatedTermCount: 148,
+      verifiedTermCount: 184,
+      relationCount: 139,
+      latestVerifiedAt: '2026-12-03',
     });
   });
 

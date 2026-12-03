@@ -3,17 +3,21 @@ id: multi-agent-system
 nameZh: 多智能体系统
 nameEn: Multi-Agent System
 abbreviations: []
-aliases: []
-summary: 由多个具有不同角色或能力的 Agent 协作完成任务的系统，需要处理通信、冲突和总体控制。
+aliases:
+  - value: 多智能体
+    language: zh-CN
+  - value: Subagent
+    language: en
+summary: 把复杂任务拆解给多个职责隔离、拥有独立上下文窗口的 Agent 或子代理协作完成，用并行探索与角色互审提升上限。
 domain: agents-tool-use-automation
-difficulty: advanced
+difficulty: intermediate
 ring: core
 status: verified
-priority: 2
-featured: false
+priority: 1
+featured: true
 publishedAt: '2026-08-20'
-updatedAt: '2026-08-20'
-verifiedAt: '2026-08-20'
+updatedAt: '2026-12-03'
+verifiedAt: '2026-12-03'
 sources:
   - id: anthropic-effective-agents
     type: engineering-practice
@@ -21,61 +25,71 @@ sources:
     url: https://www.anthropic.com/engineering/building-effective-agents
     publisher: Anthropic
     publishedAt: '2024-12-19'
-    accessedAt: '2026-07-29'
-  - id: anthropic-trustworthy-agents
-    type: research-institute
-    title: Trustworthy Agents in Practice
-    url: https://www.anthropic.com/research/trustworthy-agents
+    accessedAt: '2026-12-03'
+  - id: anthropic-multi-agent-research
+    type: engineering-practice
+    title: How we built our multi-agent research system
+    url: https://www.anthropic.com/engineering/multi-agent-research-system
     publisher: Anthropic
-    accessedAt: '2026-07-29'
-chain: 6
-chainRole: advanced
+    publishedAt: '2025-06-13'
+    accessedAt: '2026-12-03'
+chain: 4
+chainRole: core
 boundaries:
-  solves: 把任务拆给多个各有分工的 Agent，用并行与互审换取复杂任务的成功率。
-  notSolves: 不必然更好，协调成本与错误传播会让它比单 Agent 更贵也更不稳定。
+  solves: 通过上下文隔离（防止单个 Agent 塞满过程日志导致上下文腐烂）、并行检索与独立审核角色，突破单 Agent 的复杂任务上限。
+  notSolves: 不自动更聪明或更省钱；角色拆得越碎，通信丢信息、循环互扯和 Token 成本暴涨的风险就越高。
   confusions:
-    - with: agent-orchestration
-      difference: 多智能体系统是架构选择，Agent 编排是让它跑起来的调度逻辑，前者决定有多少角色后者决定怎么配合。
     - with: ai-agent
-      difference: AI Agent 通常指单个能调用工具的执行体，多智能体系统由多个这样的执行体组成。
-minAction: 用约 40 分钟，把一件可以并行的事拆给两个角色（一个写、一个查），与单 Agent 一次做完的结果比较差异在哪。
+      difference: 单 AI Agent 在一个上下文里包办规划、调工具和汇总；多智能体系统（含主代理 + Subagent）把不同子任务隔进独立上下文并行跑或交叉复核。
+    - with: agent-to-agent
+      difference: 多智能体系统可以在同一代码库内由编排逻辑直接派生子代理；A2A 是跨厂商、跨服务的远端异构 Agent 通信协议。
+minAction: 约 25 分钟，选一个包含“搜集资料 + 写草稿 + 挑刺审查”的真实任务，分别用 1 个会话一气呵成、以及拆成 2 个干净独立会话（写手 + 独立审稿人），对比漏错数量和总耗时。
 ---
 
 <h2 id="what-it-is">它是什么</h2>
 
-多智能体系统是由多个具有不同角色或能力的 Agent 协作完成任务的系统，需要处理通信、冲突和总体控制。在Agent、工具调用与自动化中，多智能体系统主要用于任务拆给多个各有分工的 Agent，用并行与互审换取复杂任务的成功率。[S1][S2]
+多智能体系统（Multi-Agent System，工程中常以“主协调者 + 若干 Subagent 子代理”形态落地）是一种**把复杂目标拆给多个职责明确、上下文彼此隔离的独立 Agent 协同执行的架构**——它不是给同一个对话框起三个花名，而是真正隔离了各自的上下文窗口、工具权限与阶段产物。
+
+一个直观类比是项目组分工：一个人又做市场调研、又写代码、又自己当 QA 测试，往往既容易当局者迷，又被一堆零碎草稿淹没；把调研交给独立子代理跑完只交 1 页摘要，再派独立审核代理按清单挑刺，主负责人的脑子（主上下文）就能始终保持清醒。
 
 <h2 id="why-it-matters">为什么需要它</h2>
 
-掌握多智能体系统的核心价值在于明确其适用范围与设计目标。如果脱离具体业务约束，不必然更好，协调成本与错误传播会让它比单 Agent 更贵也更不稳定。作为Agent、工具调用与自动化的核心概念，透彻掌握多智能体系统有助于推导整个系统的设计基准。
+单 Agent 在真实业务里遇到两堵硬墙：**一是上下文污染**（查了 20 个网页或读了 30 个文件后，过程噪音把主指令挤废，触发 [上下文腐烂](/terms/context-rot/)）；**二是串行慢与盲区**（自己写完自己审很难发现自己的隐含假设）。合理的子代理隔离架构能同时用并行压缩等待时间、用干净上下文保住准确率。
 
 <h2 id="how-it-works">它如何工作</h2>
 
-在系统运转过程中，多智能体系统的实现重点在于输入约束、中间处理与输出验证的闭环。具体到工程落地，围绕「把任务拆给多个各有分工的 Agent，用并行与互审换取复杂任务的成功率」这一核心任务，多智能体系统在运行时会针对输入与约束进行动态校验，并通过标准处理链路达成预期状态。通过将抽象目标拆解为可复核的步骤，多智能体系统能够稳定支撑上层应用的业务逻辑。
+当前生产中真正跑得稳的多智能体模式通常非常克制，主要有三种骨架：
+
+- **Orchestrator-Workers（主控 + 子代理 Subagent）**：主代理负责拆解子任务和最终汇总，按需派生若干只带最小工具集的子代理并行干脏活（查资料、读代码），子代理只把结构化结论交回主代理，过程噪音就地销毁。
+- **Evaluator-Optimizer（生成 + 审核闭环）**：A 代理按业务需求产出方案，B 代理只看硬验收标准打回缺陷，设置严格的最大重试轮数（如 ≤ 3 轮）防死循环。
+- **权限最小化隔离**：读数据的子代理只给只读工具，写库/发外部通知的高危动作收拢到单一受控代理并接上人工审批。
 
 <h2 id="confusions">必须澄清的误会</h2>
 
-**多智能体系统 ≠ Agent 编排。** 多智能体系统是架构选择，Agent 编排是让它跑起来的调度逻辑，前者决定有多少角色后者决定怎么配合。
-**多智能体系统 ≠ AI Agent。** AI Agent 通常指单个能调用工具的执行体，多智能体系统由多个这样的执行体组成。
+**多智能体 ≠ 角色越多越高级。** 网上常见的“模拟一家 10 人软件公司：CEO + 产品 + UI + 前端 + 后端互相开会”在真实业务里往往灾难频发——每多一次自由转述，信息就失真一层，Token 账单呈指数级放大。工程铁律是：**能用单 Agent 解决的绝不拆两个；拆子代理的唯一正当理由是“上下文隔离 / 并行加速 / 权限与审核分离”。**
+
+**多智能体 ≠ 必须引入跨网络通信协议。** 同一个应用内部派发 Subagent 靠进程内任务调度即可；只有跨越不同企业、不同平台黑盒协作时才需要 [A2A 协议](/terms/agent-to-agent/)。
 
 <h2 id="example">真实例子</h2>
 
-例如在推进Agent、工具调用与自动化相关的实际工程中，团队若要达成把任务拆给多个各有分工的 Agent，用并行与互审换取复杂任务的成功率。，往往会以多智能体系统作为关键控制点或评价标准。深入研读 Building Effective Agents 和 Trustworthy Agents in Practice 中给出的案例与方案，能够清晰还原多智能体系统在端到端链路里的输入输出约束与实际运转效果。
+2025 年 6 月 Anthropic 分享其多智能体研究系统实测：主代理负责制定研究策略，动态并行派生 3–5 个搜索子代理同时抓不同方向线索，各自压缩摘要后回传。相比单代理，复杂开放调研任务的成功率提升了 90.2%，同时官方也坦诚披露其 Token 消耗达到单次聊天的约 15 倍——说明多智能体必须精确用在“高价值、可并行、上下文极易爆炸”的任务上。
 
-<h2 id="tradeoffs">什么时候适合与不适合</h2>
+<h2 id="tradeoffs">适合与不适合</h2>
 
-**适合的场景**：当系统面临明确的需求，且目标集中在把任务拆给多个各有分工的 Agent，用并行与互审换取复杂任务的成功率时，引入多智能体系统能提供坚实的方法论支撑与执行标准。
+**适合的场景**：需要广泛并行信息收集的深度调研、超大型代码库多模块并行排查与重构、要求“执行者与质检者立场隔离”的合规/内容复核流。
 
-**不适合的场景**：如果面临超出边界的挑战，尤其是不必然更好，协调成本与错误传播会让它比单 Agent 更贵也更不稳定，切忌将多智能体系统作为兜底方案，否则容易引发过度设计或隐藏系统瓶颈。
+**不适合的场景**：需要所有步骤共享强耦合实时状态的精细操作（拆开反而信息断裂）、高频低客单价的普通问答、或单 Agent 上下文远未饱和的常规任务。
 
 <h2 id="try-it">亲自试一下</h2>
 
-拿一件你正在处理的事试一次：用约 40 分钟，把一件可以并行的事拆给两个角色（一个写、一个查），与单 Agent 一次做完的结果比较差异在哪。
+约 25 分钟。挑一份你最近刚写完的方案或周报：第一组在原对话里直接让 AI “自己检查有没有漏洞”；第二组另开一个**完全干净的新对话**，只贴最终稿和 4 条硬审核标准让它当红队挑刺。**观察点是：上下文隔离之后，第二个“审核子代理”揪出的逻辑硬伤比原对话多了几条。**
 
 <h2 id="next">接下来学什么</h2>
 
-建议接着研读 [AI Agent](/terms/ai-agent/) 与 [大语言模型](/terms/large-language-model/)，从不同维度审视多智能体系统与其他架构模块的协同配合。将多智能体系统放回整体生命周期中审视，有助于形成更加立体的系统认知。
+掌握了进程内多代理与 Subagent 的隔离思维后，接着去第 5 站读 [A2A 智能体协作协议](/terms/agent-to-agent/) 了解跨系统 Agent 怎么互通，以及去第 6 站看 [深度研究](/terms/deep-research/) 观察多智能体最成功的商业落地形态。
 
 <h2 id="sources-and-revisions">来源与修订</h2>
 
-本篇关于多智能体系统的内容参考了 Building Effective Agents 和 Trustworthy Agents in Practice 等专业文献与行业实践规范。技术核验完成于 2026-08-20，若后续该领域的官方接口规范、学术共识或基准评测出现重大更新，应基于一手变更事实启动对多智能体系统正文的同步修订。
+“先单 Agent、后按需拆子代理”的工程准则参考 Anthropic 的 **Building Effective Agents**（2024-12-19）；主控 + 并行子代理的上下文隔离与 Token 成本实证数据参考 **How we built our multi-agent research system**（2025-06-13）。
+
+修订日期 2026-12-03：由旧目录模板重写为 A 档热词决策页，补充 Subagent 上下文隔离原则与过度角色扮演避坑边界。

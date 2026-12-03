@@ -1,5 +1,5 @@
 ---
-import { SUPPORT_NAVIGATION } from '@/config/navigation';
+import { PRIMARY_NAVIGATION } from '@/config/navigation';
 import { SITE } from '@/config/site';
 ---
 
@@ -7,95 +7,78 @@ import { SITE } from '@/config/site';
   <div class="footer-inner">
     <div class="footer-brand">
       <a class="footer-wordmark" href="/">{SITE.name}</a>
-      <p>{SITE.description}</p>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <p>聚焦高频 AI 热词与 8 步认知链路，3 分钟建立产品判断体系。</p>
     </div>
-    <nav aria-label="页脚导航">
-      {SUPPORT_NAVIGATION.map((item) => <a href={item.href}>{item.label}</a>)}
-      <a href="/search/">搜索</a>
-      <a href="/methodology/">内容方法</a>
-      <a href={SITE.repositoryUrl}>GitHub</a>
+    <nav class="footer-nav" aria-label="页脚导航">
+      {PRIMARY_NAVIGATION.map((item) => <a href={item.href}>{item.label}</a>)}
+      <a href={SITE.repositoryUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
     </nav>
-    <p class="footer-state">学习首版 · 内容持续校订</p>
   </div>
 </footer>
 
 <style>
   .site-footer {
     border-top: 1px solid var(--color-line);
+    background: var(--color-panel);
     padding: var(--space-4) 0;
-    color: var(--color-muted);
+    color: var(--color-quiet);
   }
 
   .footer-inner {
-    width: min(calc(100% - 2.5rem), var(--content-max));
-    display: grid;
-    grid-template-columns: minmax(18rem, 1fr) minmax(24rem, auto);
-    gap: var(--space-3) var(--space-5);
-    align-items: start;
+    width: min(calc(100% - 2.5rem), 75rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
     margin-inline: auto;
   }
 
-  .footer-brand p {
-    max-width: 30rem;
-    margin: var(--space-1) 0 0;
-    font-size: var(--text-sm);
+  .footer-brand {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   .footer-wordmark {
     color: var(--color-ink);
-    font-family: var(--font-display);
-    font-size: 1.4rem;
-    font-weight: var(--weight-display);
-    letter-spacing: -0.01em;
-    text-decoration: none;
-  }
-
-  .site-footer nav {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--space-1) var(--space-3);
-  }
-
-  .site-footer nav a {
-    min-height: var(--control-height);
-    display: inline-flex;
-    align-items: center;
+    font-family: var(--font-mono);
     font-size: var(--text-sm);
+    font-weight: var(--weight-display);
     text-decoration: none;
   }
 
-  .site-footer nav a:hover {
+  .footer-brand p {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-quiet);
+  }
+
+  .footer-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .footer-nav a {
+    font-size: var(--text-xs);
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+
+  .footer-nav a:hover {
     color: var(--color-accent-strong);
   }
 
-  .footer-state {
-    grid-column: 1 / -1;
-    margin: 0;
-    border-top: 1px solid var(--color-line-soft);
-    padding-top: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs) !important;
-    text-transform: uppercase;
-  }
-
-  @media (max-width: 760px) {
+  @media (max-width: 640px) {
     .footer-inner {
-      width: min(calc(100% - 2rem), var(--content-max));
-      grid-template-columns: 1fr;
-      gap: var(--space-3);
+      width: calc(100% - 1.5rem);
     }
 
-    .site-footer nav {
-      justify-content: flex-start;
-    }
-
-    .site-footer nav a {
-      min-height: var(--control-height-mobile);
-    }
-
-    .footer-state {
-      grid-column: auto;
+    .footer-sep {
+      display: none;
     }
   }
 </style>

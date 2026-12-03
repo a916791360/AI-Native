@@ -8,12 +8,10 @@ import {
   chainSchema,
   domainsSchema,
   relationsSchema,
-  routeSchema,
   termSchema,
   type ChainStation,
   type Domain,
   type Relation,
-  type Route,
   type Term,
 } from './schema';
 
@@ -25,16 +23,15 @@ export interface ContentDocument<T> {
 
 export interface ProjectContent {
   domains: Domain[];
-  /** 认知链路：8 站，词条的第二坐标轴（用于学习顺序），与 domains 并用不互相替代。 */
+  /** 认知链路：8 站，全站统一的因果坐标轴。 */
   chain: ChainStation[];
   /** 手工维护的语义关系；不含 catalog-relations.yml 的批量邻接边。 */
   semanticRelations: Relation[];
-  /** 只包含 relations.yml 的真实语义关系，供图谱与关系区块使用。 */
+  /** 只包含 relations.yml 的真实语义关系，供词条上下游关联使用。 */
   relations: Relation[];
-  /** catalog-relations.yml 仅用于同域兜底，不再伪装成图谱语义边。 */
+  /** catalog-relations.yml 仅用于同域兜底，不伪装成语义边。 */
   catalogRelations: Relation[];
   terms: ContentDocument<Term>[];
-  routes: ContentDocument<Route>[];
 }
 
 export class ContentParseError extends Error {
@@ -125,13 +122,12 @@ async function loadYaml<T>(root: string, filePath: string, schema: ZodType<T>): 
 }
 
 export async function loadProjectContent(root = process.cwd()): Promise<ProjectContent> {
-  const [domains, chain, relations, catalogRelations, terms, routes] = await Promise.all([
+  const [domains, chain, relations, catalogRelations, terms] = await Promise.all([
     loadYaml(root, 'src/data/domains.yml', domainsSchema),
     loadYaml(root, 'src/data/chain.yml', chainSchema),
     loadYaml(root, 'src/data/relations.yml', relationsSchema),
     loadYaml(root, 'src/data/catalog-relations.yml', relationsSchema),
     loadDocuments(root, 'src/content/terms', termSchema),
-    loadDocuments(root, 'src/content/routes', routeSchema),
   ]);
 
   return {
@@ -141,6 +137,5 @@ export async function loadProjectContent(root = process.cwd()): Promise<ProjectC
     relations,
     catalogRelations,
     terms,
-    routes,
   };
 }

@@ -1,52 +1,7 @@
-# 目录词条的手工内容覆盖层 —— 只放「计划表产不出来」的字段。
-#
-# 为什么需要这个文件（而不是直接改词条的 .mdx）：
-#   scripts/sync-catalog.ts 会按 catalog-plan.yml 整体重写目录词条的 frontmatter。
-#   凡是计划表产不出的字段，写在那些 .mdx 里都会在下一次 `pnpm generate:data` 时被静默抹掉，
-#   而且 CI 不会报错（重写后的文件仍然是合法的）。2026-09-19 实测：30 条 chain 字段被抹。
-#
-# 规则（每条词条只有一个权威位置，判定入口是 `pnpm explain:authorship <id…>`）：
-#   · 手写词条（deep-content 批次 / hand-written-terms.yml）→ 字段写在 .mdx 的 frontmatter 里；
-#   · 计划表 batch A 的条目（12 条）                        → 字段写在 .mdx 的 frontmatter 里；
-#   · 计划表 batch B/C/D 且未受保护的条目                    → 字段写在这里。
-#
-# 三分法的后两类容易被混为一谈：batch A 的条目**在计划表里**，看起来像「生成词条」，
-# 但 PUBLISHED_CATALOG_BATCHES 只含 B/C/D，它们永远不参与生成，.mdx 才是唯一事实源。
-# 把它们写进覆盖层会静默失效。2026-09-21 实测：retrieval 写在这里，generate:data 通过、
-# validate:data 全绿，而它的 .mdx 一个字都没变。
-#
-#   写错位置的后果是不对称的：写进 .mdx（对可生成词条）会被静默抹掉，写进这里（对受保护
-#   与 batch A 词条）则**完全无效**。两个方向都出现过：2026-09-21 分别踩了 tool-use
-#   （受保护）与 retrieval（batch A）。
-#
-# 这里装 chain / chainRole / boundaries / minAction。
-# 字段含义见 src/lib/content/schema.ts 的 termSchema。
-#
-# boundaries.confusions 会**同时**进正文的第 4 段「必须澄清的误会」（见
-# scripts/lib/catalog-generation.ts 的 buildVerifiedBody）：只写 frontmatter 而不落正文，
-# 词条就会同时出现两种坏状态——门禁 5 报缺段落，读者也永远看不到那句差别。
-#
-# 每站的站点定义（名称 / 提问 / 目标 / 动作 / coreTerms）在 src/data/chain.yml。
-#
-# ---- I6-02 批次 2（2026-09-21）--------------------------------------------
-# 本轮给 B 档里由计划表生成的 79 条补上 boundaries（solves / notSolves / confusions）。
-# B 档不做全文重写，只补「与最易混的那一条差在哪」，并把它挂进链路作为拓展阅读——
-# 因此 chainRole 统一为 advanced（站点骨架词条才是 intro / core）。
-# 剩下 54 条 B 档属受保护词条，字段写在各自的 .mdx 里。
-#
-# ---- I6-02 批次 3（2026-09-21）--------------------------------------------
-# 收口整个 B 档，两部分：
-#   1. 那 54 条受保护词条补齐 chain / chainRole / boundaries，并给正文插入第 4 段
-#      「必须澄清的误会」——字段写在各自 .mdx，不经过这个文件。
-#   2. 本文件里批次 2 漏掉 minAction 的 78 条补上上手动作。批次 2 只写了 boundaries，
-#      门禁「上手动作」因此仍报 132 条；补完之后 B 档的 chain / boundaries / minAction
-#      三项全部为 0，剩余缺口全部集中在 C 档（152 条，门禁豁免）。
-
-# ---- 第 1 站 · 地基 · 模型是什么 ------------------------------------------
 next-token-prediction:
   status: deprecated
   replacedBy: token
-  deprecationReason: '与同域词条「Token」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「Token」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
   chain: 1
   chainRole: advanced
 natural-language-processing:
@@ -121,14 +76,10 @@ video-generation:
       - with: multimodal-ai
         difference: 多模态是模型的输入输出能力，视频生成是具体产物形态，前者是能力后者是作品。
   minAction: 用约 30 分钟，用一段描述生成 5 秒视频，重点看人物手指与背景文字，这两处最容易出现形变。
-
-# ---- 第 2 站 · 沟通 · 怎么把需求说清楚 ------------------------------------
-# prompt / system-prompt / few-shot-prompting / context-engineering 这四条属深度内容批次，
-# 字段写在各自的 .mdx 里（I6-02 批次 1 补的 boundaries / minAction 也在那里）。
 zero-shot-prompting:
   status: deprecated
   replacedBy: prompt
-  deprecationReason: '与同域词条「提示词」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「提示词」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
   chain: 2
   chainRole: advanced
 grounding:
@@ -157,8 +108,6 @@ prompt-constraint:
       - with: prompt
         difference: 提示词是输入的整体载体，提示约束是专门针对格式、长度、拒答等规则的显式限制条件。
   minAction: 用约 30 分钟，把「不要做什么」写成三条明确禁止项加两条格式要求，观察输出需要返工的次数有没有下降。
-
-# ---- 第 3 站 · 给知识 · 怎么让它知道你家的资料 ------------------------------
 knowledge-base:
   chain: 3
   chainRole: intro
@@ -209,10 +158,6 @@ document-parsing:
       - with: data-ingestion
         difference: 数据接入负责把文件取进来，文档解析负责把它读懂，前者管搬运后者管理解。
   minAction: 用约 30 分钟，拿一份带表格与脚注的 PDF，看解析结果里表格是否还成表、脚注有没有被混进正文。
-# retrieval 不在本文件里 —— 它属计划表 batch A，见文件头的「三分法」说明。
-# batch A 不在 PUBLISHED_CATALOG_BATCHES 里，永远不参与生成，因此覆盖层对它无效，
-# chain / chainRole / boundaries 写在 src/content/terms/data-retrieval-rag/retrieval.mdx。
-# 2026-09-21 实测：写在这里，generate:data 通过、validate:data 全绿、字段没有落盘。
 context-retrieval:
   chain: 3
   chainRole: advanced
@@ -327,8 +272,6 @@ citation-generation:
       - with: hallucination
         difference: 引用生成对抗的是说得没根据，幻觉指的是说得是假的，有引用并不等于没有幻觉。
   minAction: 用约 30 分钟，让系统回答 10 个问题，逐条点开它给的引用，统计有多少条真的支持了那句话。
-
-# ---- 第 4 站 · 给手脚 · 怎么让它做事 --------------------------------------
 autonomous-agent:
   chain: 4
   chainRole: intro
@@ -559,11 +502,6 @@ user-trust:
       - with: confidence-calibration
         difference: 置信度校准影响模型表现出的把握程度，用户信任是长期形成的整体态度，前者是输入后者是结果。
   minAction: 用约 30 分钟，找一位停用了产品的用户问「哪一次让你不再信它」，比发满意度问卷有用得多。
-
-# ---- 第 5 站 · 给接口 · 怎么标准化地接系统 ----------------------------------
-# api-call 曾是这里的条目，但它属手写清单（I6-02 批次 1 重写为决策页），
-# 覆盖层对它完全无效——2026-09-21 用 `pnpm explain:authorship api-call` 发现后已移除，
-# 它的 chain 由自己的 .mdx 提供（实测确实是 5 / advanced，所以之前没暴露成故障）。
 inference-server:
   chain: 5
   chainRole: intro
@@ -696,10 +634,6 @@ streaming-response:
       - with: latency
         difference: 流式响应优化的是首字时间，总延迟可能完全没变，两个指标要分开看。
   minAction: 用约 20 分钟，把同一个请求分别用流式与一次性返回各跑一次，记录用户看到第一个字的时间差。
-
-# ---- 第 6 站 · 给流程 · 怎么把做法沉淀下来 ----------------------------------
-# prompt-template / prompt-chaining 属深度内容批次；agentic-workflow / workflow-automation
-# 属手写清单，字段写在各自的 .mdx 里。
 state-management:
   chain: 6
   chainRole: advanced
@@ -736,8 +670,6 @@ agent-orchestration:
       - with: agentic-workflow
         difference: Agent 编排面向运行时的动态调度，智能体工作流是事先固化下来的步骤，前者灵活后者稳定。
   minAction: 用约 40 分钟，给一个需要三步的任务画出「哪一步交给谁、结果怎么往下传」，然后指出链条上最可能卡住的那一环。
-
-# ---- 第 7 站 · 给判断 · 怎么知道它行不行 ------------------------------------
 benchmark:
   chain: 7
   chainRole: intro
@@ -846,10 +778,6 @@ trace:
       - with: latency
         difference: 调用追踪记录每一步的耗时与入参，延迟只是它顺带暴露出来的一个维度。
   minAction: 用约 30 分钟，制造一次失败请求，用追踪记录还原它经过了哪些步骤、从哪一步开始出错。
-
-# ---- 第 8 站 · 给安全 · 什么时候必须有人管 ----------------------------------
-# ai-guardrail / prompt-injection 属手写清单（I6-02 批次 1）；ai-risk-management /
-# human-oversight 属深度内容批次，字段都写在各自的 .mdx 里。
 red-teaming:
   chain: 8
   chainRole: advanced
@@ -1030,541 +958,507 @@ transparency:
       - with: auditability
         difference: 透明度面向外部公开说明，可审计性面向内部与监管留下可核查的记录。
   minAction: 用约 30 分钟，检查用户能否在界面上找到「它不擅长什么」的说明，找不到就补一句。
-
-# ---- I6-03 / 领域根锚点（2026-09-21）---------------------------------------
-# compute-chips-industry 与 machine-learning-deep-learning 两个领域的全部词条都被
-# 判为 C 档，连领域根锚点（compute / machine-learning）也是 C。若照 C 档一律降级，
-# 这两个领域的目录区块会变成空的——读者点进领域却没有任何落点，比多留一个入口更糟。
-#
-# 处置：把两个根锚点按第十三节的「结构角色」强信号上调为 B 档（term-tiers.yml 里
-# reviewed: true），并补齐 B 档该有的内容（chain / chainRole / boundaries / minAction）。
-#
-# 注意：这两条**不在这里写**。它们是深度内容批次（content-production.yml）的词条，
-# 生成器不碰它们，字段写在各自的 .mdx frontmatter 里——
-#   · src/content/terms/compute-chips-industry/compute.mdx
-#   · src/content/terms/machine-learning-deep-learning/machine-learning.mdx
-# 2026-09-21 实测踩过：先写在这里，generate:data 通过、validate:data 全绿，
-# 而两个 .mdx 一个字都没变（门禁随即报「缺少 boundaries」才发现）。
-# 判定入口：pnpm explain:authorship compute machine-learning
-# ---- I6-03 / 批次 1（2026-09-21）------------------------------------------
-# C 档合并降级：不再单独成页。这里只写「不再是入口」这件事——
-# status / deprecationReason / replacedBy，正文与 summary 原样保留。
-# 诊断报告要求的是「不再单独成页」，不是删内容；文件保留也让外部链接不至于 404。
-#
-# replacedBy 指向同域的一个 A/B 档词条。宿主词条页会据此自动生成「相关名词」区块，
-# 因此不另立一份清单——两份清单一定会漂移，而漂移的症状是宿主页出现一个
-# 指向不存在词条的名字（构建不报错，只有读者会撞上）。
-#
-# 另 20 条 C 档属受保护词条，同样字段写在各自 .mdx 的 frontmatter 里。
 automation-trigger:
   status: deprecated
   replacedBy: workflow-automation
-  deprecationReason: '与同域词条「工作流自动化」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「工作流自动化」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 retry-policy:
   status: deprecated
   replacedBy: ai-agent
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI Agent」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI Agent」这一层；内容已并入该词条，本页只作旧链接的落点。
 autoscaling:
   status: deprecated
   replacedBy: ai-application
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 应用」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 应用」这一层；内容已并入该词条，本页只作旧链接的落点。
 containerization:
   status: deprecated
   replacedBy: ai-application
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 应用」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 应用」这一层；内容已并入该词条，本页只作旧链接的落点。
 experiment-tracking:
   status: deprecated
   replacedBy: ai-application
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 应用」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 应用」这一层；内容已并入该词条，本页只作旧链接的落点。
 gpu-serving:
   status: deprecated
   replacedBy: inference-server
-  deprecationReason: '与同域词条「推理服务器」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「推理服务器」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 load-balancing:
   status: deprecated
   replacedBy: ai-application
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 应用」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 应用」这一层；内容已并入该词条，本页只作旧链接的落点。
 model-deployment:
   status: deprecated
   replacedBy: model-api
-  deprecationReason: '与同域词条「模型 API」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「模型 API」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 model-registry:
   status: deprecated
   replacedBy: model-api
-  deprecationReason: '与同域词条「模型 API」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「模型 API」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 request-batching:
   status: deprecated
   replacedBy: ai-application
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 应用」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 应用」这一层；内容已并入该词条，本页只作旧链接的落点。
 response-caching:
   status: deprecated
   replacedBy: prompt-cache
-  deprecationReason: '与同域词条「提示词缓存」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「提示词缓存」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 ai-effect:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 ai-winter:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '与同域词条「人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 artificial-general-intelligence:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '与同域词条「人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 cognitive-computing:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 computer-vision-field:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 connectionism:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 dartmouth-workshop:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 deep-learning-boom:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 expert-system:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 foundation-model-era:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 heuristic:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 knowledge-representation:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 machine-intelligence:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '与同域词条「人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 narrow-ai:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '与同域词条「人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 perception:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 perceptron-history:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 reasoning-system:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 robotics:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 search-algorithm:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 speech-technology:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 symbolic-ai:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '与同域词条「人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 turing-test:
   status: deprecated
   replacedBy: artificial-intelligence
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 conversational-ui:
   status: deprecated
   replacedBy: ai-product
-  deprecationReason: '与同域词条「AI 产品」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「AI 产品」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 generative-ui:
   status: deprecated
   replacedBy: ai-product
-  deprecationReason: '与同域词条「AI 产品」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「AI 产品」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 prompt-interface:
   status: deprecated
   replacedBy: ai-product
-  deprecationReason: '与同域词条「AI 产品」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「AI 产品」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 advanced-packaging:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 ai-accelerator:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 chip-fabrication:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 chip-interconnect:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 cloud-computing:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 cpu:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 cuda:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '与同域词条「算力」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「算力」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 data-center:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 distributed-training:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 edge-ai:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 energy-efficiency:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 flops:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 foundry:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 gpu:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 high-bandwidth-memory:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 inference-compute:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '与同域词条「算力」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「算力」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 memory-bandwidth:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 npu:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 on-device-ai:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 parameter-count:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 semiconductor:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 tensor-parallelism:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 tpu:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「算力」这一层；内容已并入该词条，本页只作旧链接的落点。
 training-compute:
   status: deprecated
   replacedBy: compute
-  deprecationReason: '与同域词条「算力」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「算力」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 approximate-nearest-neighbor:
   status: deprecated
   replacedBy: similarity-search
-  deprecationReason: '与同域词条「相似度检索」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「相似度检索」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 dense-vector:
   status: deprecated
   replacedBy: vector-database
-  deprecationReason: '与同域词条「向量数据库」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「向量数据库」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 query-expansion:
   status: deprecated
   replacedBy: query-rewriting
-  deprecationReason: '与同域词条「查询改写」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「查询改写」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 retrieval-query:
   status: deprecated
   replacedBy: retrieval
-  deprecationReason: '与同域词条「检索」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「检索」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 sparse-vector:
   status: deprecated
   replacedBy: vector-database
-  deprecationReason: '与同域词条「向量数据库」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「向量数据库」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 vector-index:
   status: deprecated
   replacedBy: vector-database
-  deprecationReason: '与同域词条「向量数据库」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「向量数据库」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 answer-correctness:
   status: deprecated
   replacedBy: evaluation
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 评估」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 评估」这一层；内容已并入该词条，本页只作旧链接的落点。
 automatic-evaluation:
   status: deprecated
   replacedBy: eval-set
-  deprecationReason: '与同域词条「评测集」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「评测集」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 bias-evaluation:
   status: deprecated
   replacedBy: eval-set
-  deprecationReason: '与同域词条「评测集」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「评测集」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 factuality:
   status: deprecated
   replacedBy: evaluation
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 评估」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 评估」这一层；内容已并入该词条，本页只作旧链接的落点。
 pairwise-comparison:
   status: deprecated
   replacedBy: evaluation
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 评估」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 评估」这一层；内容已并入该词条，本页只作旧链接的落点。
 relevance:
   status: deprecated
   replacedBy: evaluation
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 评估」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 评估」这一层；内容已并入该词条，本页只作旧链接的落点。
 throughput:
   status: deprecated
   replacedBy: evaluation
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 评估」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 评估」这一层；内容已并入该词条，本页只作旧链接的落点。
 toxicity-evaluation:
   status: deprecated
   replacedBy: eval-set
-  deprecationReason: '与同域词条「评测集」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「评测集」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 decoding:
   status: deprecated
   replacedBy: large-language-model
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「大语言模型」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「大语言模型」这一层；内容已并入该词条，本页只作旧链接的落点。
 distillation:
   status: deprecated
   replacedBy: large-language-model
-  deprecationReason: '与同域词条「大语言模型」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
-mixture-of-experts:
-  status: deprecated
-  replacedBy: large-language-model
-  deprecationReason: '与同域词条「大语言模型」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「大语言模型」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 open-weight-model:
   status: deprecated
   replacedBy: large-language-model
-  deprecationReason: '与同域词条「大语言模型」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「大语言模型」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 parameter-efficient-fine-tuning:
   status: deprecated
   replacedBy: fine-tuning
-  deprecationReason: '与同域词条「微调」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「微调」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 quantization:
   status: deprecated
   replacedBy: large-language-model
-  deprecationReason: '与同域词条「大语言模型」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「大语言模型」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 sampling:
   status: deprecated
   replacedBy: large-language-model
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「大语言模型」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「大语言模型」这一层；内容已并入该词条，本页只作旧链接的落点。
 top-p:
   status: deprecated
   replacedBy: large-language-model
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「大语言模型」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「大语言模型」这一层；内容已并入该词条，本页只作旧链接的落点。
 backpropagation:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。
 batch-size:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。
 clustering:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。
 epoch:
   status: deprecated
   replacedBy: training-data
-  deprecationReason: '与同域词条「训练数据」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「训练数据」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 feature-engineering:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。
 hyperparameter:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。
 learning-rate:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '与同域词条「机器学习」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「机器学习」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 loss-function:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。
 model-parameter:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。
 optimizer:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。
 reinforcement-learning:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '与同域词条「机器学习」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「机器学习」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 train-validation-test-split:
   status: deprecated
   replacedBy: training-data
-  deprecationReason: '与同域词条「训练数据」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「训练数据」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 transfer-learning:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '与同域词条「机器学习」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「机器学习」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 underfitting:
   status: deprecated
   replacedBy: machine-learning
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「机器学习」这一层；内容已并入该词条，本页只作旧链接的落点。
 audio-understanding:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 cross-modal-retrieval:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '与同域词条「多模态人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「多模态人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 diffusion-model:
   status: deprecated
   replacedBy: image-generation
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「图像生成」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「图像生成」这一层；内容已并入该词条，本页只作旧链接的落点。
 document-understanding:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 image-captioning:
   status: deprecated
   replacedBy: image-generation
-  deprecationReason: '与同域词条「图像生成」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「图像生成」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 image-to-image:
   status: deprecated
   replacedBy: image-generation
-  deprecationReason: '与同域词条「图像生成」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「图像生成」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 image-understanding:
   status: deprecated
   replacedBy: computer-vision
-  deprecationReason: '与同域词条「计算机视觉」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「计算机视觉」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 lip-sync:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 modality:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '与同域词条「多模态人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「多模态人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 multimodal-embedding:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '与同域词条「多模态人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「多模态人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 multimodal-fusion:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '与同域词条「多模态人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「多模态人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 native-multimodal-model:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '与同域词条「多模态人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「多模态人工智能」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 optical-character-recognition:
   status: deprecated
   replacedBy: computer-vision
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「计算机视觉」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「计算机视觉」这一层；内容已并入该词条，本页只作旧链接的落点。
 speech-recognition:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 speech-synthesis:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 text-to-image:
   status: deprecated
   replacedBy: image-generation
-  deprecationReason: '与同域词条「图像生成」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「图像生成」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 text-to-speech:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 video-understanding:
   status: deprecated
   replacedBy: computer-vision
-  deprecationReason: '与同域词条「计算机视觉」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「计算机视觉」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 vision-language-model:
   status: deprecated
   replacedBy: computer-vision
-  deprecationReason: '与同域词条「计算机视觉」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「计算机视觉」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 visual-question-answering:
   status: deprecated
   replacedBy: computer-vision
-  deprecationReason: '与同域词条「计算机视觉」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「计算机视觉」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 voice-cloning:
   status: deprecated
   replacedBy: multimodal-ai
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。'
-chain-of-thought:
-  status: deprecated
-  replacedBy: prompt
-  deprecationReason: '与同域词条「提示词」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「多模态人工智能」这一层；内容已并入该词条，本页只作旧链接的落点。
 context-relevance:
   status: deprecated
   replacedBy: context-engineering
-  deprecationReason: '与同域词条「上下文工程」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「上下文工程」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 in-context-learning:
   status: deprecated
   replacedBy: context-engineering
-  deprecationReason: '与同域词条「上下文工程」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「上下文工程」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 negative-prompt:
   status: deprecated
   replacedBy: prompt
-  deprecationReason: '与同域词条「提示词」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「提示词」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 retrieval-context:
   status: deprecated
   replacedBy: context-engineering
-  deprecationReason: '与同域词条「上下文工程」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「上下文工程」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 role-prompting:
   status: deprecated
   replacedBy: prompt
-  deprecationReason: '与同域词条「提示词」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「提示词」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 adversarial-testing:
   status: deprecated
   replacedBy: red-teaming
-  deprecationReason: '与同域词条「红队测试」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「红队测试」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 algorithmic-bias:
   status: deprecated
   replacedBy: ai-safety
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 安全」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 安全」这一层；内容已并入该词条，本页只作旧链接的落点。
 data-poisoning:
   status: deprecated
   replacedBy: data-governance
-  deprecationReason: '与同域词条「数据治理」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 与同域词条「数据治理」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
 fairness:
   status: deprecated
   replacedBy: ai-safety
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 安全」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 安全」这一层；内容已并入该词条，本页只作旧链接的落点。
 model-theft:
   status: deprecated
   replacedBy: ai-safety
-  deprecationReason: '同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 安全」这一层；内容已并入该词条，本页只作旧链接的落点。'
+  deprecationReason: 同域内缺少可支撑独立入口的区分度，读者真正要的是「AI 安全」这一层；内容已并入该词条，本页只作旧链接的落点。

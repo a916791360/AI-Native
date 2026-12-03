@@ -1,0 +1,96 @@
+---
+id: reasoning-model
+nameZh: 推理模型
+nameEn: Reasoning Model
+abbreviations:
+  - Test-time Compute
+aliases:
+  - value: 慢思考模型
+    language: zh-CN
+  - value: 深度思考模型
+    language: zh-CN
+summary: 在给出最终答案前主动消耗推理算力生成内部思考链的模型，用更长等待时间换取复杂逻辑与规划准确率。
+domain: large-language-models-generative-ai
+difficulty: beginner
+ring: core
+status: verified
+priority: 1
+featured: true
+publishedAt: '2026-12-03'
+updatedAt: '2026-12-03'
+verifiedAt: '2026-12-03'
+sources:
+  - id: openai-learning-to-reason
+    type: research-institute
+    title: Learning to Reason with LLMs
+    url: https://openai.com/index/learning-to-reason-with-llms/
+    publisher: OpenAI
+    publishedAt: '2024-09-12'
+    accessedAt: '2026-12-03'
+  - id: deepseek-r1-paper
+    type: paper
+    title: 'DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning'
+    url: https://arxiv.org/abs/2501.12948
+    publisher: arXiv
+    publishedAt: '2025-01-22'
+    accessedAt: '2026-12-03'
+chain: 1
+chainRole: core
+boundaries:
+  solves: 通过测试时扩展（Test-time Compute）让模型先拆解、验证再作答，大幅提升数学、代码、多步约束规划与复杂规则审查的正确率。
+  notSolves: 不解决事实知识缺失，也不会变快或变便宜；思考 Token 照样计费，简单问答用推理模型只会徒增延迟与账单。
+  confusions:
+    - with: chain-of-thought
+      difference: 思维链提示是在提示词里靠人工要求模型分步写出来；推理模型是把分步验证与回溯通过强化学习内化进模型权重里，即使不写复杂提示词也会自主思考。
+    - with: large-language-model
+      difference: 通用大语言模型倾向立刻吐出第一反应（快思考），推理模型在输出前显式分配思考预算做多路径验证（慢思考），两者按任务难度路由搭配。
+minAction: 约 15 分钟，不写代码。拿一道含 4 条以上互斥业务规则的排班或报价核验题，分别发给快思考模型与推理模型，对比两者的首字延迟、思考耗时与最终规则漏判数。
+---
+
+<h2 id="what-it-is">它是什么</h2>
+
+推理模型是一种**经过强化学习专门训练出“先想再答”机制的语言模型**——它不是给普通模型换了个提示词，而是把「测试时计算扩展（Test-time Compute）」写进了模型默认行为里。
+
+一个直观类比是下棋时的快棋与慢棋：普通大语言模型像直觉反应极快的快棋手，看一眼棋盘立刻落子；推理模型则会在落子前先在脑中推演几步分支，发现某条路走不通就主动回溯改招，确认成立后再输出最终结论。
+
+<h2 id="why-it-matters">为什么需要它</h2>
+
+过去扩大模型能力几乎只靠堆预训练数据与参数量，但遇到多约束业务校验、长代码重构、财务口径核对等“一步算错全盘皆输”的任务时，单次直觉续写极易漏条件。推理模型打开了第二条提效曲线：**在不换更大参数底座的前提下，让模型在推理阶段多花几秒到几十秒做自我验证，换取高阶任务质的跃升**。
+
+<h2 id="how-it-works">它如何工作</h2>
+
+推理模型的典型训练与运行包含三个关键环节：
+
+- **可验证奖励的强化学习（RLVR）**：训练阶段不再只教模型模仿标准答案的表面文本，而是针对数学、代码、逻辑题等可客观判对错的任务给出终局奖励，让模型自己演化出拆解、试错、验算与自我纠正策略。
+- **隐式/显式思考 Token**：运行时模型先生成一段内部推理轨迹（Reasoning Tokens），再输出面向用户的最终回答；许多 API 允许通过 `reasoning_effort` 或思考预算上限控制它想多深。
+- **思考成本计费**：内部思考过程虽可能折叠展示，但同样消耗输出 Token 配额并计入总延迟（TTFT / 总耗时）。
+
+<h2 id="confusions">必须澄清的误会</h2>
+
+**推理模型 ≠ 思维链提示（CoT）。** 思维链提示是用户在 Prompt 里写「请一步一步思考」的外挂技巧，模型仍然可能顺着错误前提一条道走到黑；推理模型则通过强化学习学会了在思考中途自我怀疑、推翻重来。
+
+**推理模型 ≠ 事实更准的百科全书。** 推理强不代表自带你公司的最新制度或实时库存；面对没学过的私有事实，推理模型依然会一本正经地基于错误假设推出看似严密的假结论，仍需配合 [RAG](/terms/retrieval-augmented-generation/) 提供事实依据。
+
+<h2 id="example">真实例子</h2>
+
+2025 年初 OpenAI o3 系列与 DeepSeek-R1 开源发布后，大量团队尝试把客服工单自动分级直接全量切到推理模型，结果发现 70% 的简单咨询（如“查物流”）首字延迟从 0.8 秒飙升到 9 秒、单次费用翻 4 倍。最终成熟落地架构改成**路由分层**：意图识别与常规问答走低延迟普通模型，仅把涉及多条退款政策交叉核验的争议单路由给推理模型，兼顾体验与准确率。
+
+<h2 id="tradeoffs">适合与不适合</h2>
+
+**适合的场景**：多条件合同/合规条款审查、复杂 SQL/代码排障、竞品与财务数据交叉推导、Agent 高难度任务拆解规划。
+
+**不适合的场景**：需要 1 秒内流式响应的实时语音/聊天客服、简单文本改写翻译、或信息本身极度欠缺（缺数据不是缺算力）的查询场景。
+
+<h2 id="try-it">亲自试一下</h2>
+
+约 15 分钟，不写代码。找一条包含 4 条以上条件限制的真实业务规则（例如促销叠加规则或差旅报销标准），构造 3 个边界测试案例，分别发给标准快思考模型与推理模型。**观察点不是文笔好不好，而是推理模型是否主动抓住了“两个条件冲突”的边界陷阱，以及你愿不愿意为这几秒等待买单。**
+
+<h2 id="next">接下来学什么</h2>
+
+理解了快思考与慢思考的分工，接下来去看 [思维链提示](/terms/chain-of-thought/) 区分「外挂技巧 vs 内生能力」，再去第 2 站看 [上下文工程](/terms/context-engineering/)，明白为什么给推理模型塞太多冗余规则反而会拖垮它的思考质量。
+
+<h2 id="sources-and-revisions">来源与修订</h2>
+
+测试时计算扩展与强化学习驱动推理的框架参考 OpenAI 官方技术说明 **Learning to Reason with LLMs**（2024-09-12）与 DeepSeek 论文 **DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning**（arXiv 2501.12948，2025-01-22）。
+
+修订日期 2026-12-03：作为核心热词新建，明确推理模型与思维链提示、RAG 事实检索之间的产品边界。

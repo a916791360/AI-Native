@@ -1,29 +1,33 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { gzipSync } from 'node:zlib';
 
 export interface PerformanceMetrics {
   homeInitialJavaScriptBytes: number;
+  mapInitialJavaScriptBytes: number;
   homeCssBytes: number;
-  pagefindBytes: number;
-  graphJavaScriptBytes: number;
+  workbenchDataGzipBytes: number;
   largestImageBytes: number;
 }
 
 export interface PerformanceBaseline {
-  version: 1;
+  version: 2;
   capturedAt: string;
   regressionThreshold: number;
   absoluteLimits: {
+    homeInitialJavaScriptBytes: number;
+    mapInitialJavaScriptBytes: number;
+    workbenchDataGzipBytes: number;
     largestImageBytes: number;
   };
   metrics: PerformanceMetrics;
 }
 
 const METRIC_LABELS: Record<keyof PerformanceMetrics, string> = {
-  homeInitialJavaScriptBytes: '首页首屏 JavaScript',
-  homeCssBytes: '首页 CSS',
-  pagefindBytes: 'Pagefind 索引',
-  graphJavaScriptBytes: '图谱 JavaScript',
+  homeInitialJavaScriptBytes: '知识库首屏 JavaScript',
+  mapInitialJavaScriptBytes: '认知链路首屏 JavaScript',
+  homeCssBytes: '知识库 CSS',
+  workbenchDataGzipBytes: '工作台词库 JSON (gzip)',
   largestImageBytes: '最大图片',
 };
 
@@ -128,25 +132,26 @@ async function moduleGraphBytes(distRoot: string, entryFiles: Iterable<string>):
 export async function collectPerformanceMetrics(root = process.cwd()): Promise<PerformanceMetrics> {
   const distRoot = path.join(root, 'dist');
   const homePath = path.join(distRoot, 'index.html');
-  const graphPath = path.join(distRoot, 'graph/index.html');
-  const [homeHtml, graphHtml, pagefindFiles, distFiles] = await Promise.all([
+  const mapPath = path.join(distRoot, 'map/index.html');
+  const dataPath = path.join(distRoot, 'data/workbench-terms.json');
+  const [homeHtml, mapHtml, workbenchJson, distFiles] = await Promise.all([
     readFile(homePath, 'utf8'),
-    readFile(graphPath, 'utf8'),
-    filesRecursively(path.join(distRoot, 'pagefind')),
+    readFile(mapPath, 'utf8'),
+    readFile(dataPath),
     filesRecursively(distRoot),
   ]);
   const homeAssets = linkedAssets(homeHtml, distRoot, homePath);
-  const graphAssets = linkedAssets(graphHtml, distRoot, graphPath);
+  const mapAssets = linkedAssets(mapHtml, distRoot, mapPath);
   const imageFiles = distFiles.filter((file) => /\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(file));
   const imageSizes = await Promise.all(imageFiles.map(async (file) => (await stat(file)).size));
 
   return {
     homeInitialJavaScriptBytes:
-      (await sumFileBytes(homeAssets.scripts)) + homeAssets.inlineJavaScriptBytes,
+      (await moduleGraphBytes(distRoot, homeAssets.scripts)) + homeAssets.inlineJavaScriptBytes,
+    mapInitialJavaScriptBytes:
+      (await moduleGraphBytes(distRoot, mapAssets.scripts)) + mapAssets.inlineJavaScriptBytes,
     homeCssBytes: (await sumFileBytes(homeAssets.stylesheets)) + homeAssets.inlineCssBytes,
-    pagefindBytes: await sumFileBytes(pagefindFiles),
-    graphJavaScriptBytes:
-      (await moduleGraphBytes(distRoot, graphAssets.scripts)) + graphAssets.inlineJavaScriptBytes,
+    workbenchDataGzipBytes: gzipSync(workbenchJson).byteLength,
     largestImageBytes: Math.max(0, ...imageSizes),
   };
 }
@@ -168,10 +173,14 @@ export function evaluatePerformanceBudget(
     }
   }
 
-  if (current.largestImageBytes > baseline.absoluteLimits.largestImageBytes) {
-    issues.push(
-      `最大图片 is ${current.largestImageBytes} bytes; absolute limit is ${baseline.absoluteLimits.largestImageBytes} bytes.`,
-    );
+  for (const key of Object.keys(
+    baseline.absoluteLimits,
+  ) as (keyof PerformanceBaseline['absoluteLimits'])[]) {
+    if (current[key] > baseline.absoluteLimits[key]) {
+      issues.push(
+        `${METRIC_LABELS[key]} is ${current[key]} bytes; absolute limit is ${baseline.absoluteLimits[key]} bytes.`,
+      );
+    }
   }
 
   return issues;

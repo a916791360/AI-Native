@@ -2,66 +2,93 @@
 id: chain-of-thought
 nameZh: 思维链提示
 nameEn: Chain-of-Thought Prompting
-abbreviations: []
-aliases: []
-summary: 通过要求或示范中间推理步骤来改善复杂任务表现的提示方法，不等同于可靠事实保证。
+abbreviations:
+  - CoT
+aliases:
+  - value: 思维链
+    language: zh-CN
+summary: 通过在提示词中要求或示范分步推演过程，让模型把复杂计算与逻辑判断拆成中间步骤再下结论的方法。
 domain: prompt-context-engineering
-difficulty: intermediate
+difficulty: beginner
 ring: core
-status: deprecated
+status: verified
 priority: 1
-featured: false
+featured: true
 publishedAt: '2026-08-20'
-updatedAt: '2026-08-20'
-verifiedAt: '2026-08-20'
+updatedAt: '2026-12-03'
+verifiedAt: '2026-12-03'
 sources:
-  - id: anthropic-effective-context-engineering
-    type: engineering-practice
-    title: Effective context engineering for AI agents
-    url: https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents
-    publisher: Anthropic
-    publishedAt: '2025-09-29'
-    accessedAt: '2026-07-30'
-  - id: anthropic-context-editing
-    type: official-doc
-    title: Context editing
-    url: https://platform.claude.com/docs/en/build-with-claude/context-editing
-    publisher: Anthropic
-    accessedAt: '2026-07-30'
-deprecationReason: 与同域词条「提示词」讲的是同一块知识，不再单独作为入口；内容已并入该词条，本页只作旧链接的落点。
-replacedBy: prompt
+  - id: wei-cot-paper-2022
+    type: paper
+    title: Chain-of-Thought Prompting Elicits Reasoning in Large Language Models
+    url: https://arxiv.org/abs/2201.11903
+    publisher: arXiv
+    publishedAt: '2022-01-28'
+    accessedAt: '2026-12-03'
+  - id: kojima-zero-shot-cot-2022
+    type: paper
+    title: Large Language Models are Zero-Shot Reasoners
+    url: https://arxiv.org/abs/2205.11916
+    publisher: arXiv
+    publishedAt: '2022-05-24'
+    accessedAt: '2026-12-03'
+chain: 2
+chainRole: core
+boundaries:
+  solves: 把容易一步跳错的多步算术、规则校验和条件推理拆开写进上下文，让模型借助自己写出的中间草稿提高最终答案准确率。
+  notSolves: 不保证模型写出来的推理过程等于真实内部决策依据（可能事后合理化），也无法凭空补足缺失的外部事实。
+  confusions:
+    - with: reasoning-model
+      difference: 思维链提示是靠 Prompt 要求普通模型“把草稿写出来”；推理模型是通过强化学习把分步验算与回溯内化进模型权重里，往往不需要用户再手写 CoT 咒语。
+    - with: prompt-chaining
+      difference: 思维链是在单次模型调用内连续写出多步思考；提示词链是把任务拆成多次独立 API 调用，由程序把上一步结果清洗后喂给下一步。
+minAction: 约 15 分钟，找一道含 3 步换算的业务毛利计算题，对普通快思考模型分别测“直接报结果”与“先列公式再算分项最后汇总”，对比两次的算错率与输出 Token 差异。
 ---
 
 <h2 id="what-it-is">它是什么</h2>
 
-思维链提示是通过要求或示范中间推理步骤来改善复杂任务表现的提示方法，不等同于可靠事实保证。在提示词与上下文工程实践中，明确思维链提示的定义能够帮助团队建立统一的协作语言。[S1][S2]
+思维链提示（Chain-of-Thought，简称 CoT）是一种**把“打草稿过程”显式塞进单次模型输出里的提示方法**——它不是模型新架构，而是利用大语言模型按 Token 顺序续写的特性，强迫它先把中间步骤写出来当自己的后续上下文，再输出最终结论。
+
+打个比方：让一个人心算 `37 × 48 - 196` 很容易算错，但允许他在草稿纸上写下竖式分步结果再汇总，正确率会大幅提升。思维链本质上就是给语言模型发了一张“必须当场写字”的草稿纸。
 
 <h2 id="why-it-matters">为什么需要它</h2>
 
-掌握思维链提示的核心价值在于明确其适用范围与设计目标。在实际产品选型与落地评估中，清晰把握思维链提示的边界是防止架构决策偏差的关键。作为提示词与上下文工程的核心概念，透彻掌握思维链提示有助于推导整个系统的设计基准。
+在没有原生推理模型的年代，直接向普通大模型要最终答案，模型不得不在生成第一个 Token 的瞬间就完成全部多步心算，极易跳步翻车。引入思维链后，不需要重新训练模型，只需在指令里约定拆解维度或给 2 个分步示范，就能显著提升业务规则审核、信息抽取归因与多条件判断的稳定度，同时方便产品团队通过查看草稿定位它到底错在哪一步。
 
 <h2 id="how-it-works">它如何工作</h2>
 
-在系统运转过程中，思维链提示的实现重点在于输入约束、中间处理与输出验证的闭环。具体到工程落地，系统首先解析输入数据与上下文配置，经过思维链提示的核心处理逻辑转换，最终产生满足业务契约的输出。通过将抽象目标拆解为可复核的步骤，思维链提示能够稳定支撑上层应用的业务逻辑。
+在工程落地上，思维链常见有三种实用写法：
+
+- **零样本触发（Zero-shot CoT）**：直接在指令末尾加入“请先逐步分析条件，再给出最终结论”，成本最低但格式不可控。
+- **少样本示范（Few-shot CoT）**：在提示词里放入 2–3 条带标准推理路径的业务样本，把团队的判断口径（先看 A、再排 B、最后判 C）固化给模型模仿。
+- **结构化草稿字段**：在 JSON 输出 Schema 里强制要求先生成 `analysis`（分析依据）字段，再生成 `verdict`（最终判定）字段——顺序绝不能颠倒，因为模型只能看到前面已经生成的 Token。
+
+<h2 id="confusions">必须澄清的误会</h2>
+
+**思维链提示 ≠ 推理模型。** 对已经内置强化学习慢思考的 [推理模型](/terms/reasoning-model/)，额外强加冗长的手工思维链模板有时反而会干扰它自己的原生思考路径；手工 CoT 的主战场是低延迟、低成本的普通快思考模型。
+
+**思维链展示的步骤 ≠ 模型真实可靠的因果证明。** 研究表明模型可能先直觉选了某个结论，再在草稿里编造看似通顺的理由去圆场（事后合理化），因此在金融、法务等高敏审批中不能把可读的草稿直接当作合规审计证明。
 
 <h2 id="example">真实例子</h2>
 
-例如在推进提示词与上下文工程相关的实际工程中，团队若要达成undefined，往往会以思维链提示作为关键控制点或评价标准。深入研读 Effective context engineering for AI agents 和 Context editing 中给出的案例与方案，能够清晰还原思维链提示在端到端链路里的输入输出约束与实际运转效果。
+2022 年 Google Research 论文首次系统验证：在 GSM8K 数学推理基准上，同一模型加上 8 条思维链示范后准确率从不足 18% 跃升至 58%。在企业产品实战中，某电商售后审核流用普通低价模型判定“是否符合退货险赔付”时，原本要求直接返回 `{ "eligible": true/false }` 的误判率高达 22%；仅把 JSON 字段顺序改成先输出 `matched_rules`（逐条核对发货时间、品类与签收状态）再输出 `eligible`，在不换更贵模型的前提下误判率直接压到了 6% 以下。
 
-<h2 id="tradeoffs">什么时候适合与不适合</h2>
+<h2 id="tradeoffs">适合与不适合</h2>
 
-**适合的场景**：当业务需要明确规范与系统化拆解时，思维链提示能有效规范流程与统一共识。
+**适合的场景**：使用快思考/中小参数模型控本增效、需要把团队固定核查清单显式落实到 JSON 推导字段里、或需要人工复核排查错误环节的分类审批任务。
 
-**不适合的场景**：若缺乏前置条件或业务诉求与此不匹配，强行套用思维链提示只会增加不必要的系统复杂性。
+**不适合的场景**：已经使用原生推理模型处理复杂难题（无需画蛇添足）、对输出延迟和输出 Token 账单极度敏感的简单意图路由。
 
 <h2 id="try-it">亲自试一下</h2>
 
-把思维链提示放进你正在看的一个真实项目里，指出它适用的一个条件和不适用的一条边界，并说明你的依据来自哪里。
+约 15 分钟。在你的常用普通模型上测试同一批 5 条业务工单分类：第一轮要求只输出类别编号；第二轮要求用 JSON 先输出 `reason`（逐条对照分类标准）再输出 `category`。**观察点是：把 `reason` 写在 `category` 前面 vs 写在后面，两者的准确率差距——写在后面其实已经来不及影响判定。**
 
 <h2 id="next">接下来学什么</h2>
 
-建议接着研读 [上下文窗口](/terms/context-window/) 与 [大语言模型](/terms/large-language-model/)，从不同维度审视思维链提示与其他架构模块的协同配合。将思维链提示放回整体生命周期中审视，有助于形成更加立体的系统认知。
+分清了手工“写草稿”技巧后，建议立刻对照阅读 [推理模型](/terms/reasoning-model/) 理解原生慢思考的演化，以及 [结构化输出](/terms/structured-output/) 掌握如何把思考草稿和业务字段稳稳分离。
 
 <h2 id="sources-and-revisions">来源与修订</h2>
 
-本篇关于思维链提示的内容参考了 Effective context engineering for AI agents 和 Context editing 等专业文献与行业实践规范。技术核验完成于 2026-08-20，若后续该领域的官方接口规范、学术共识或基准评测出现重大更新，应基于一手变更事实启动对思维链提示正文的同步修订。
+核心方法与实证结果来自 Jason Wei 等人的开创论文 **Chain-of-Thought Prompting Elicits Reasoning in Large Language Models**（arXiv 2201.11903，2022-01-28）以及 Takeshi Kojima 等人的 **Large Language Models are Zero-Shot Reasoners**（arXiv 2205.11916，2022-05-24）。
+
+修订日期 2026-12-03：从旧废弃模板复活并重写为 A 档热词决策页，补充与 2025–2026 推理模型时代的边界区分。

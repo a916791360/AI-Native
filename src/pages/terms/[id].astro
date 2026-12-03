@@ -3,42 +3,37 @@ import { getCollection, render } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
 
 import Breadcrumbs from '@/components/layout/Breadcrumbs.astro';
-import GraphExplorer from '@/components/knowledge/GraphExplorer.astro';
-import StatusTag from '@/components/ui/StatusTag.astro';
-import generatedGraph from '@/generated/graph.json';
+import TermInsightCard from '@/components/workbench/TermInsightCard.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { CASE_STAGE_LABELS, caseHref, gateHref } from '@/lib/cases/presentation';
-import { loadCaseStudies } from '@/lib/cases/io';
-import { CHAIN_ROLE_LABELS, resolveTermChainPosition, type ChainRole } from '@/lib/content/chain';
-import { selectLocalGraph, type GraphData } from '@/lib/graph/model';
 import { loadProjectContent } from '@/lib/content/io';
-import { getLearningRecommendations } from '@/lib/content/recommendations';
-import { TERM_SECTIONS, extractSectionIds } from '@/lib/content/term-sections';
 import { isDeprecatedTerm, isSelectableTerm } from '@/lib/content/visibility';
-import { LEARNING_QUESTIONS, getLearningQuestionContext } from '@/data/learning';
+import { buildWorkbenchDataset, type WorkbenchTerm } from '@/lib/workbench/data';
 import { buildContentIssueUrl } from '@/lib/site/github';
-import ConceptArchitectureFlow from '@/components/content/ConceptArchitectureFlow.astro';
-import { FACEOFF_PAIRS } from '@/data/faceoff';
+import '@/styles/workbench.css';
 import '@/styles/term-page.css';
 
 export const getStaticPaths = (async () => {
-  const [entries, { relations, semanticRelations, domains, routes, chain }, cases] =
-    await Promise.all([getCollection('terms'), loadProjectContent(), loadCaseStudies()]);
-  const termMap = Object.fromEntries(entries.map(({ data }) => [data.id, data]));
-  const domainMap = Object.fromEntries(domains.map((domain) => [domain.id, domain]));
+  const [entries, project] = await Promise.all([getCollection('terms'), loadProjectContent()]);
+  const dataset = await buildWorkbenchDataset(project);
+  const workbenchById = new Map(dataset.terms.map((term) => [term.id, term]));
+  const stationByOrder = new Map(dataset.stations.map((station) => [station.order, station]));
 
   return entries.map((entry) => {
-    const route = routes
-      .filter(({ data }) =>
-        data.chapters.some((chapter) => chapter.terms.some((step) => step.id === entry.data.id)),
-      )
-      .sort((left, right) => right.data.estimatedTerms - left.data.estimatedTerms)[0];
-    const routeTerms = route?.data.chapters.flatMap((chapter) => chapter.terms) ?? [];
-    const routeIndex = routeTerms.findIndex((step) => step.id === entry.data.id);
-    const chainPosition = resolveTermChainPosition(entry.data, chain);
-    // 已废弃词条搬到本页的「相关名词」——由 replacedBy 反查得来，不另立数据文件。
-    // 用 frontmatter 反查而不是新加一份清单，是因为清单会漂移：改了一处忘了改另一处，
-    // 宿主页就会出现一条指向不存在词条的名字（构建不报错，只有读者会撞上）。
+    const workbenchTerm = workbenchById.get(entry.data.id);
+    const station =
+      typeof entry.data.chain === 'number' ? stationByOrder.get(entry.data.chain) : undefined;
+    const stationSequence = station ? [...station.hotTerms, ...station.fallbackTerms] : [];
+    const currentIndex = stationSequence.findIndex((item) => item.id === entry.data.id);
+    const prevTerm = currentIndex > 0 ? stationSequence[currentIndex - 1] : undefined;
+    const nextTerm =
+      currentIndex >= 0 && currentIndex < stationSequence.length - 1
+        ? stationSequence[currentIndex + 1]
+        : undefined;
+
+    const replacement = entry.data.replacedBy
+      ? entries.find(({ data }) => data.id === entry.data.replacedBy)?.data
+      : undefined;
+
     const absorbedTerms = entries
       .filter(
         ({ data }) =>
@@ -49,180 +44,68 @@ export const getStaticPaths = (async () => {
         nameZh: data.nameZh,
         nameEn: data.nameEn,
         summary: data.summary,
-        reason: data.deprecationReason ?? '已合并到本词条。',
       }))
       .sort((left, right) => left.nameZh.localeCompare(right.nameZh, 'zh-CN'));
-    const replacement = entry.data.replacedBy
-      ? entries.find(({ data }) => data.id === entry.data.replacedBy)?.data
-      : undefined;
-    const learningRecommendations = getLearningRecommendations(
-      entry.data,
-      entries.map(({ data }) => data),
-      semanticRelations,
-      chain,
-    );
-    const relatedQuestions = LEARNING_QUESTIONS.filter((question) =>
-      question.references.some((reference) => reference.id === entry.data.id),
-    ).map((question) => {
-      const context = getLearningQuestionContext(question.id);
-      return {
-        id: question.id,
-        index: question.index,
-        shortTitle: question.shortTitle,
-        question: question.question,
-        tierCode: context?.tier.code ?? '',
-        tierTitle: context?.tier.title ?? '',
-        moduleTitle: context?.module.title ?? '',
-      };
-    });
-    const relatedCases = cases.flatMap(({ data: caseStudy }) => {
-      const termReferenceIds = new Set(
-        caseStudy.references
-          .filter((reference) => reference.kind === 'term' && reference.targetId === entry.data.id)
-          .map((reference) => reference.id),
-      );
-      return caseStudy.gates.flatMap((gate) =>
-        gate.referenceIds.flatMap((referenceId) => {
-          if (!termReferenceIds.has(referenceId)) return [];
-          return [
-            {
-              caseId: caseStudy.id,
-              caseTitle: caseStudy.title,
-              gateId: gate.id,
-              gateOrder: gate.order,
-              gateTitle: gate.title,
-              stageLabel: CASE_STAGE_LABELS[gate.stageId],
-            },
-          ];
-        }),
-      );
-    });
-
-    const faceoffMatch = FACEOFF_PAIRS.find(
-      (pair) => pair.left.termId === entry.data.id || pair.right.termId === entry.data.id,
-    );
-    const relatedFaceoff = faceoffMatch
-      ? {
-          id: faceoffMatch.id,
-          title: faceoffMatch.title,
-          tagline: faceoffMatch.tagline,
-          otherTermName:
-            faceoffMatch.left.termId === entry.data.id
-              ? faceoffMatch.right.nameZh
-              : faceoffMatch.left.nameZh,
-        }
-      : undefined;
 
     return {
       params: { id: entry.data.id },
       props: {
         entry,
-        domain: domainMap[entry.data.domain],
-        relations: relations.filter(
-          (relation) => relation.source === entry.data.id || relation.target === entry.data.id,
-        ),
-        relatedQuestions,
-        relatedCases,
-        learningRecommendations,
+        workbenchTerm,
+        stationShort: station?.short ?? '认知链路',
+        stationTitle: station?.nameZh ?? '',
+        stationOrder: station?.order,
+        prevTerm,
+        nextTerm,
+        replacement,
         absorbedTerms,
-        relatedFaceoff,
-        replacement: replacement
-          ? { id: replacement.id, nameZh: replacement.nameZh, summary: replacement.summary }
-          : undefined,
-        termMap,
-        // 只透传渲染需要的字段：站点对象本身带 coreTerms 等与这一行无关的内容。
-        chainPosition: chainPosition
-          ? {
-              order: chainPosition.order,
-              role: chainPosition.role,
-              stationName: chainPosition.station.nameZh,
-              question: chainPosition.station.question,
-              previous: chainPosition.previous
-                ? { order: chainPosition.previous.order, nameZh: chainPosition.previous.nameZh }
-                : undefined,
-              next: chainPosition.next
-                ? { order: chainPosition.next.order, nameZh: chainPosition.next.nameZh }
-                : undefined,
-            }
-          : undefined,
-        routeNav:
-          route && routeIndex >= 0
-            ? {
-                id: route.data.id,
-                name: route.data.nameZh,
-                index: routeIndex + 1,
-                total: routeTerms.length,
-                previous: routeTerms[routeIndex - 1]?.id,
-                next: routeTerms[routeIndex + 1]?.id,
-              }
-            : undefined,
       },
     };
   });
 }) satisfies GetStaticPaths;
 
+interface Props {
+  entry: Awaited<ReturnType<typeof getCollection<'terms'>>>[number];
+  workbenchTerm?: WorkbenchTerm;
+  stationShort: string;
+  stationTitle: string;
+  stationOrder?: number;
+  prevTerm?: WorkbenchTerm;
+  nextTerm?: WorkbenchTerm;
+  replacement?: Awaited<ReturnType<typeof getCollection<'terms'>>>[number]['data'];
+  absorbedTerms: { id: string; nameZh: string; nameEn: string; summary: string }[];
+}
+
 const {
   entry,
-  domain,
-  relations,
-  relatedQuestions,
-  relatedCases,
-  learningRecommendations,
-  absorbedTerms,
-  relatedFaceoff,
+  workbenchTerm,
+  stationShort,
+  stationTitle,
+  stationOrder,
+  prevTerm,
+  nextTerm,
   replacement,
-  termMap,
-  routeNav,
-  chainPosition,
+  absorbedTerms,
 } = Astro.props;
+
 const term = entry.data;
+const selectable = isSelectableTerm(term);
+const deprecated = isDeprecatedTerm(term);
 const { Content } = await render(entry);
-const relationLabels = {
-  prerequisite: '前置概念',
-  component: '组成部分',
-  comparison: '易混概念',
-  application: '实际应用',
-} as const;
-const difficultyLabels = { beginner: '入门', intermediate: '进阶', advanced: '深入' } as const;
-// 段落锚点导航：从决策页模板 v2 的唯一事实源生成，不在这里手写。
-// 手写的话，改了正文模板忘了改这里，锚点就会少一项或跳错位置，而构建不报错。
-// 门禁 5 会逐条比对「正文实际的 h2 序列」与这份定义是否相等。
-//
-// 但「模板有 9 段」不等于「这一条已经写满 9 段」：存量词条里还有一批是 8 段。
-// 对它们照模板渲染导航，读者点「必须澄清的误会」会落到页面底部——模板注释里
-// 点名要防的正是这种静默死锚点。所以导航按正文实际段落过滤：段落补齐后自动出现，
-// 不需要谁记得回来加一行。
-const actualSectionIds = entry.body ? new Set(extractSectionIds(entry.body)) : null;
-const sectionLinks = TERM_SECTIONS.filter(
-  ({ id }) => !actualSectionIds || actualSectionIds.has(id),
-).map(({ id, label }) => [id, label] as const);
-const relationGroups = Object.entries(relationLabels).map(([type, label]) => ({
-  type,
-  label,
-  items: relations.filter((relation) => relation.type === type),
-}));
+
+const breadcrumbs = [
+  { label: '知识库', href: '/' },
+  ...(stationOrder
+    ? [{ label: `第 ${stationOrder} 站 · ${stationShort}`, href: `/map/#station-${stationOrder}` }]
+    : []),
+  { label: term.nameZh },
+];
+
 const correctionUrl = buildContentIssueUrl({
   title: `词条修订：${term.nameZh}`,
   pagePath: `/terms/${term.id}/`,
-  context: `词条：${term.nameZh}\n具体问题：`,
+  context: `词条 ID：${term.id}\n具体问题：`,
 });
-const statusNotice = {
-  catalogued: '这个词条已进入目录与关系系统，但深度正文尚未完成来源核验。',
-  draft: '这个词条已有正文草稿，内容仍在编辑，暂不能视为已核验结论。',
-  'needs-review': '这个词条因来源或时效变化需要重新复核，请谨慎引用。',
-  deprecated: term.deprecationReason ?? '这个词条已停止单独维护，请优先阅读替代词条。',
-  verified: '',
-}[term.status];
-const selectable = isSelectableTerm(term);
-const hasDeepContent = term.status !== 'catalogued';
-const localGraph = selectLocalGraph(generatedGraph as GraphData, term.id);
-// 知识库 → 领域 → 词条名。领域用 shortNameZh：完整领域名（如「智能体与工具调用自动化」）
-// 在 320px 下会把面包屑挤断，而中间层本来就只是「往上一级」的落点。
-const breadcrumbTrail = [
-  { label: '知识库', href: '/atlas/' },
-  { label: domain?.shortNameZh ?? term.domain, href: `/atlas/#${term.domain}` },
-  { label: term.nameZh },
-];
 ---
 
 <BaseLayout
@@ -230,577 +113,133 @@ const breadcrumbTrail = [
   description={term.summary}
   structuredDataType="TechArticle"
   indexable={selectable}
-  searchMetadata={selectable
-    ? {
-        id: term.id,
-        nameEn: term.nameEn,
-        lookup: [
-          term.nameZh,
-          term.nameEn,
-          ...term.abbreviations,
-          ...term.aliases.map((alias) => alias.value),
-        ].join(' '),
-        domain: term.domain,
-        domainNameZh: domain?.nameZh ?? term.domain,
-        difficulty: term.difficulty,
-        status: term.status,
-      }
-    : undefined}
 >
-  <main
-    id="main-content"
-    class="term-page"
-    data-pagefind-body={selectable ? true : undefined}
-    data-pagefind-ignore={selectable ? undefined : true}
-  >
-    <div class="term-breadcrumbs">
-      <Breadcrumbs trail={breadcrumbTrail} />
-    </div>
-
-    <header class="term-hero">
-      <div class="term-hero-header">
-        <div class="term-hero-titles">
-          <div class="term-tag-strip">
-            <span class="term-domain-pill">{domain?.nameZh ?? term.domain}</span>
-            <span class="term-difficulty-pill">{difficultyLabels[term.difficulty]}</span>
-            <StatusTag status={term.status} />
-            {term.verifiedAt && <span class="term-verified-date">核验于 {term.verifiedAt}</span>}
-          </div>
-          <h1 data-pagefind-meta="title" data-pagefind-weight="10">{term.nameZh}</h1>
-          <p class="term-en">
-            {term.nameEn}{term.abbreviations.length ? ` · ${term.abbreviations.join(' / ')}` : ''}
-            {term.aliases.length > 0 && ` (别名：${term.aliases.map((a) => a.value).join('、')})`}
-          </p>
-        </div>
-        <div class="term-hero-actions">
-          <a href={correctionUrl} class="term-action-pill">
-            <span>✍️</span> 提交修订建议
-          </a>
-        </div>
-      </div>
-
-      <div class="term-lead-callout">
-        <p>{term.summary}</p>
-      </div>
-
+  <main id="main-content" class="term-stage">
+    <div class="term-top-nav">
+      <Breadcrumbs trail={breadcrumbs} />
       {
-        chainPosition && (
-          <div class="term-chain" data-chain-station={chainPosition.order}>
-            <span class="chain-label">认知链路</span>
-            <a class="chain-station-link" href={`/map/#station-${chainPosition.order}`}>
-              第 {chainPosition.order} 站 · {chainPosition.stationName}
-            </a>
-            {chainPosition.role && (
-              <span class="chain-role">{CHAIN_ROLE_LABELS[chainPosition.role as ChainRole]}</span>
-            )}
-            <div class="chain-neighbors">
-              {chainPosition.previous ? (
-                <a href={`/map/#station-${chainPosition.previous.order}`}>
-                  ← 上一站 {chainPosition.previous.nameZh}
-                </a>
-              ) : (
-                <span class="chain-edge">这是链路起点</span>
-              )}
-              {chainPosition.next ? (
-                <a href={`/map/#station-${chainPosition.next.order}`}>
-                  下一站 {chainPosition.next.nameZh} →
-                </a>
-              ) : (
-                <span class="chain-edge">这是链路终点</span>
-              )}
-            </div>
-          </div>
+        selectable && (
+          <a class="term-back-workbench" href={`/?term=${term.id}`}>
+            在知识库抽屉查看
+          </a>
         )
       }
-    </header>
+    </div>
 
     {
-      statusNotice && (
-        <aside class={`status-notice notice-${term.status}`} aria-label="内容状态提示">
-          <StatusTag status={term.status} />
-          <p>
-            {replacement && <strong>{`已并入《${replacement.nameZh}》。`}</strong>}
-            {statusNotice}
+      deprecated && (
+        <section class="term-deprecated-box" aria-label="词条已合并提示">
+          <p class="term-deprecated-eyebrow">词条已收口合并</p>
+          <h1>{term.nameZh}</h1>
+          <p class="term-deprecated-reason">
+            {term.deprecationReason ?? '本词条已不再作为独立入口，内容已合并至相关核心概念。'}
           </p>
-          {replacement && <a href={`/terms/${replacement.id}/`}>去读 {replacement.nameZh}</a>}
-        </aside>
+          <div class="term-deprecated-actions">
+            {replacement && (
+              <a class="term-primary-action" href={`/terms/${replacement.id}/`}>
+                前往核心词条：{replacement.nameZh} →
+              </a>
+            )}
+            <a class="term-secondary-action" href="/">
+              返回知识库
+            </a>
+          </div>
+        </section>
       )
     }
 
-    <!-- 顶部吸顶 Tab 导航 (Sticky Section Tabs) -->
-    <nav class="term-sticky-tabs" aria-label="词条章节导航" data-term-sticky-tabs>
-      <div class="term-tabs-track">
-        {
-          hasDeepContent ? (
-            sectionLinks.map(([id, label]) => (
-              <a href={`#${id}`} class="term-tab-link" data-tab-target={id}>
-                {label}
-              </a>
-            ))
-          ) : (
-            <a href="#overview" class="term-tab-link" data-tab-target="overview">
-              内容概览
-            </a>
-          )
-        }
-        {
-          selectable && (
-            <a href="#relations" class="term-tab-link" data-tab-target="relations">
-              概念关系
-              {relations.length > 0 && <span class="term-tab-badge">{relations.length}</span>}
-            </a>
-          )
-        }
-        {
-          relatedFaceoff && (
-            <a href="#faceoff" class="term-tab-link" data-tab-target="faceoff">
-              概念对决
-            </a>
-          )
-        }
-        {
-          relatedQuestions.length > 0 && (
-            <a
-              href="#linked-questions-heading"
-              class="term-tab-link"
-              data-tab-target="linked-questions-heading"
-            >
-              关联题目
-              <span class="term-tab-badge">{relatedQuestions.length}</span>
-            </a>
-          )
-        }
-        {
-          relatedCases.length > 0 && (
-            <a
-              href="#linked-cases-heading"
-              class="term-tab-link"
-              data-tab-target="linked-cases-heading"
-            >
-              实战案例
-              <span class="term-tab-badge">{relatedCases.length}</span>
-            </a>
-          )
-        }
-        {
-          learningRecommendations && (
-            <a
-              href="#learning-recommendations-heading"
-              class="term-tab-link"
-              data-tab-target="learning-recommendations-heading"
-            >
-              学习导航
-            </a>
-          )
-        }
-        {
-          absorbedTerms.length > 0 && (
-            <a href="#absorbed-heading" class="term-tab-link" data-tab-target="absorbed-heading">
-              相关名词
-              <span class="term-tab-badge">{absorbedTerms.length}</span>
-            </a>
-          )
-        }
-        {
-          term.sources.length > 0 && (
-            <a href="#source-register" class="term-tab-link" data-tab-target="source-register">
-              核验来源
-            </a>
-          )
-        }
-      </div>
-    </nav>
+    {
+      !deprecated && workbenchTerm && (
+        <section class="term-hero-surface" aria-label="3 分钟体系速览">
+          <TermInsightCard term={workbenchTerm} headingLevel="h1" interactiveLinks={false} />
+        </section>
+      )
+    }
 
-    <div class="term-layout">
-      <details class="term-index" data-term-index open>
-        <summary>本页目录</summary>
-        <div class="term-index-header">快速跳转</div>
-        <nav aria-label="词条页目录">
-          {
-            hasDeepContent ? (
-              sectionLinks.map(([id, label]) => (
-                <a href={`#${id}`} data-index-target={id}>
-                  {label}
-                </a>
-              ))
-            ) : (
-              <>
-                <a href="#overview" data-index-target="overview">
-                  内容概览
-                </a>
-                <a href="#relations" data-index-target="relations">
-                  概念关系
-                </a>
-              </>
-            )
-          }
-          {
-            selectable && (
-              <a href="#relations" data-index-target="relations">
-                概念关系
-              </a>
-            )
-          }
-          {
-            relatedQuestions.length > 0 && (
-              <a href="#linked-questions-heading" data-index-target="linked-questions-heading">
-                关联题目
-              </a>
-            )
-          }
-          {
-            relatedCases.length > 0 && (
-              <a href="#linked-cases-heading" data-index-target="linked-cases-heading">
-                实战案例
-              </a>
-            )
-          }
-          {
-            term.sources.length > 0 && (
-              <a href="#source-register" data-index-target="source-register">
-                核验来源
-              </a>
-            )
-          }
-        </nav>
-      </details>
-
-      <article class="term-article" data-reveal>
-        {
-          hasDeepContent ? (
-            <div class="term-content">
-              <Content />
+    {
+      !deprecated && (
+        <article class="term-article-surface">
+          <header class="term-article-head">
+            <span class="term-article-eyebrow">深度解析与实证</span>
+            <div class="term-article-meta">
+              {term.verifiedAt && <span>核验日期：{term.verifiedAt}</span>}
+              {term.sources.length > 0 && <span>参考来源：{term.sources.length} 篇</span>}
             </div>
-          ) : (
-            <section id="overview" class="catalogued-copy">
-              <p class="section-number">Catalogue entry</p>
-              <h2>内容概览</h2>
-              <p class="lead">{term.summary}</p>
-              <p>
-                名称、摘要、领域和关系已经通过结构校验。完整解释、真实例子、适用边界和来源证据会在深度内容阶段补充。
-              </p>
-            </section>
-          )
-        }
+          </header>
 
-        <ConceptArchitectureFlow termId={term.id} />
+          <div class="term-prose">
+            <Content />
+          </div>
 
-        {
-          relatedFaceoff && (
-            <aside id="faceoff" class="term-faceoff-card" aria-label="相关概念对决">
-              <span class="faceoff-mini-badge">⚖️ 易混概念对决</span>
-              <div class="faceoff-mini-content">
-                <h3>{relatedFaceoff.title}</h3>
-                <p>{relatedFaceoff.tagline}</p>
-              </div>
-              <a href={`/atlas/faceoff/#${relatedFaceoff.id}`} class="faceoff-mini-link">
-                查看与《{relatedFaceoff.otherTermName}》同屏对决 →
-              </a>
-            </aside>
-          )
-        }
-
-        {
-          relatedQuestions.length > 0 && (
-            <section class="linked-resources" aria-labelledby="linked-questions-heading">
-              <p class="section-number">Learning questions</p>
-              <h2 id="linked-questions-heading">这个概念出现在哪些题里</h2>
-              <p class="linked-resources-intro">
-                下面的题目直接引用了本词条，适合先做判断，再回到正文核对边界。
-              </p>
-              <div class="linked-resource-list">
-                {relatedQuestions.map((question) => (
-                  <a class="linked-resource-row" href={`/learn/questions/${question.id}/`}>
-                    <span class="linked-resource-kicker">
-                      {question.tierCode} · {question.tierTitle} · 阶段：{question.moduleTitle}
-                    </span>
-                    <strong>
-                      {question.index} · {question.shortTitle}
-                    </strong>
-                    <span>{question.question}</span>
-                  </a>
-                ))}
-              </div>
-            </section>
-          )
-        }
-
-        {
-          relatedCases.length > 0 && (
-            <section class="linked-resources" aria-labelledby="linked-cases-heading">
-              <p class="section-number">Case practice</p>
-              <h2 id="linked-cases-heading">这个概念出现在哪些案例里</h2>
-              <p class="linked-resources-intro">
-                案例中的这些关卡会把概念放进业务约束、证据与取舍里练一遍。
-              </p>
-              <div class="linked-resource-list">
-                {relatedCases.map((item) => (
-                  <a class="linked-resource-row" href={gateHref(item.caseId, item.gateId)}>
-                    <span class="linked-resource-kicker">
-                      {item.caseTitle} · Gate {String(item.gateOrder).padStart(2, '0')} ·{' '}
-                      {item.stageLabel}
-                    </span>
-                    <strong>{item.gateTitle}</strong>
-                    <span>
-                      进入关卡查看证据与取舍 ·{' '}
-                      <span class="linked-resource-secondary">返回案例档案</span>
-                    </span>
-                  </a>
-                ))}
-              </div>
-              <p class="linked-resource-footer">
-                <a href={caseHref(relatedCases[0]!.caseId)}>查看第一个案例的完整档案</a>
-              </p>
-            </section>
-          )
-        }
-
-        {
-          learningRecommendations && (
-            <section
-              class="linked-resources learning-recommendations"
-              aria-labelledby="learning-recommendations-heading"
-            >
-              <p class="section-number">Learning navigation</p>
-              <h2 id="learning-recommendations-heading">学习导航</h2>
-              <p class="linked-resources-intro">
-                <strong>{learningRecommendations.sourceLabel}</strong>：
-                {learningRecommendations.reason}
-              </p>
-              <div class="linked-resource-list">
-                {learningRecommendations.items.map((item) => (
-                  <a class="linked-resource-row" href={`/terms/${item.termId}/`}>
-                    <span class="linked-resource-kicker">
-                      {item.relationLabel ?? learningRecommendations.sourceLabel}
-                    </span>
-                    <strong>{item.nameZh}</strong>
-                    <span>{item.explanation ?? item.summary}</span>
-                  </a>
-                ))}
-              </div>
-            </section>
-          )
-        }
-
-        {
-          selectable && (
-            <section id="relations" class="relations-section">
-              <p class="section-number">Relation topology</p>
-              <div class="relations-header-bar">
-                <div>
-                  <h2>概念关系</h2>
-                  <p class="relations-header-desc">
-                    本词条在知识拓扑中的连接关系。涵盖前置依赖、组成要素、对比差异与应用场景。
-                  </p>
-                </div>
-              </div>
-
-              {relations.length === 0 ? (
-                /* 当 relations.length === 0 时呈现「独立基准概念」卡片，彻底避免孤立黑球问题！ */
-                <div class="baseline-relation-card">
-                  <div class="baseline-header">
-                    <span class="baseline-badge">🌱 独立基准概念</span>
-                    <h3 class="baseline-title">基础定义单元 · 暂无直接强依赖关系</h3>
-                  </div>
-                  <p class="baseline-text">
-                    「{term.nameZh}
-                    」在当前知识体系中作为底层基准概念建立，不直接依赖其它前置概念，亦未设定强约束关联。读者可直接阅读正文理解其内涵，或前往全网概念图谱探索整体领域架构。
-                  </p>
-                  <div class="baseline-actions">
-                    <a href={`/atlas/#${term.domain}`} class="baseline-btn-primary">
-                      查看所属《{domain?.nameZh ?? term.domain}》领域全部词条 →
-                    </a>
-                    <a href={correctionUrl} class="baseline-btn-secondary">
-                      补充关联建议
-                    </a>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <div class="relation-groups-container">
-                    {relationGroups.map(
-                      (group) =>
-                        group.items.length > 0 && (
-                          <div class="relation-group">
-                            <div class="relation-group-title">
-                              <span class={`relation-group-badge type-${group.type}`}>
-                                {group.label} ({group.items.length})
-                              </span>
-                            </div>
-                            <div class="relation-cards-grid">
-                              {group.items.map((relation) => {
-                                const relatedId =
-                                  relation.source === term.id ? relation.target : relation.source;
-                                const related = termMap[relatedId];
-                                return (
-                                  <a
-                                    class={`relation-card type-${group.type}`}
-                                    href={`/terms/${relatedId}/`}
-                                  >
-                                    <strong>{related?.nameZh ?? relatedId}</strong>
-                                    <p class="relation-card-desc">{relation.explanation}</p>
-                                    <span class="relation-card-arrow">
-                                      <span>前往词条</span>
-                                      <span>→</span>
-                                    </span>
-                                  </a>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        ),
-                    )}
-                  </div>
-
-                  <div class="term-graph-wrapper">
-                    <div class="term-graph-subheading">
-                      <h4>拓扑图谱网络 · 一度关联场</h4>
-                      <span class="term-graph-hint">可拖拽节点、滚轮缩放、点击节点探索</span>
-                    </div>
-                    <GraphExplorer
-                      graph={localGraph.graph}
-                      mode="local"
-                      focusId={term.id}
-                      hiddenNodeCount={localGraph.hiddenNodeCount}
-                    />
-                  </div>
-                </>
-              )}
-            </section>
-          )
-        }
-
-        {
-          absorbedTerms.length > 0 && (
-            <section class="absorbed-terms" aria-labelledby="absorbed-heading">
-              <p class="section-number">Related names</p>
-              <h2 id="absorbed-heading">相关名词</h2>
-              <p class="absorbed-intro">
-                下面这些名字与「{term.nameZh}」讲的是同一块知识，内容已并入本页，
-                不再单独作为入口出现。保留链接是为了让旧地址仍然能打开。
-              </p>
-              <ul class="absorbed-list">
-                {absorbedTerms.map((item) => (
-                  <li>
-                    <a href={`/terms/${item.id}/`}>
-                      <strong>{item.nameZh}</strong>
-                      <span class="absorbed-en">{item.nameEn}</span>
-                    </a>
-                    <p>{item.reason}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
-
-        {
-          term.sources.length > 0 && (
-            <section id="source-register" class="source-register">
-              <p class="section-number">Source register</p>
-              <h2>核验来源</h2>
+          {term.sources.length > 0 && (
+            <section class="term-sources" aria-label="权威参考来源">
+              <h2>权威参考来源</h2>
               <ol>
                 {term.sources.map((source) => (
-                  <li id={`source-${source.id}`}>
-                    <a href={source.url}>{source.title}</a>
-                    <span>
-                      {source.publisher} · 访问于 {source.accessedAt}
+                  <li>
+                    <a href={source.url} target="_blank" rel="noopener noreferrer">
+                      {source.title}
+                    </a>
+                    <span class="source-meta">
+                      {source.publisher}
+                      {source.publishedAt ? ` · ${source.publishedAt}` : ''}
                     </span>
                   </li>
                 ))}
               </ol>
-              <p class="revision-line">
-                发布 {term.publishedAt} · 更新 {term.updatedAt} · 核验 {term.verifiedAt}
-              </p>
             </section>
-          )
-        }
-      </article>
-    </div>
+          )}
+
+          {absorbedTerms.length > 0 && (
+            <section class="term-absorbed" aria-label="已并入本词条的相关名词">
+              <h2>相关近义与子概念</h2>
+              <ul>
+                {absorbedTerms.map((item) => (
+                  <li>
+                    <strong>{item.nameZh}</strong>
+                    <span class="absorbed-en">{item.nameEn}</span>
+                    <p>{item.summary}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <footer class="term-article-footer">
+            <a href={correctionUrl} target="_blank" rel="noopener noreferrer">
+              发现表述问题？提交内容修订建议 ↗
+            </a>
+            {stationOrder && (
+              <a href={`/map/#station-${stationOrder}`}>
+                回到认知链路：第 {stationOrder} 站 · {stationTitle}
+              </a>
+            )}
+          </footer>
+        </article>
+      )
+    }
 
     {
-      routeNav && (
-        <nav class="route-navigation" aria-label="阅读路线前后篇">
-          <div class="route-position">
-            <span class="route-position-kicker">所属路线</span>
-            <a href={`/routes/${routeNav.id}/`}>{routeNav.name}</a>
-            <strong class="route-index">
-              {String(routeNav.index).padStart(2, '0')} / {routeNav.total}
-            </strong>
-          </div>
-          <div class="route-links">
-            {routeNav.previous ? (
-              <a href={`/terms/${routeNav.previous}/`} rel="prev">
-                <span>上一篇</span>
-                <span>{termMap[routeNav.previous]?.nameZh}</span>
-              </a>
-            ) : (
-              <span class="route-edge">这是路线起点</span>
-            )}
-            {routeNav.next ? (
-              <a href={`/terms/${routeNav.next}/`} rel="next">
-                <span>下一篇</span>
-                <span>{termMap[routeNav.next]?.nameZh}</span>
-              </a>
-            ) : (
-              <span class="route-edge">路线已完成</span>
-            )}
-          </div>
+      !deprecated && (prevTerm || nextTerm) && (
+        <nav class="term-pager" aria-label="同站前后词条导航">
+          {prevTerm ? (
+            <a class="term-pager-card" href={prevTerm.url}>
+              <span class="pager-dir">← 上一个词</span>
+              <span class="pager-name">{prevTerm.nameZh}</span>
+            </a>
+          ) : (
+            <div />
+          )}
+          {nextTerm ? (
+            <a class="term-pager-card is-next" href={nextTerm.url}>
+              <span class="pager-dir">下一个词 →</span>
+              <span class="pager-name">{nextTerm.nameZh}</span>
+            </a>
+          ) : (
+            <div />
+          )}
         </nav>
       )
     }
   </main>
 </BaseLayout>
-
-<script>
-  // 移动端折叠目录
-  const termIndex = document.querySelector<HTMLDetailsElement>('[data-term-index]');
-  if (termIndex) {
-    const compactIndex = window.matchMedia('(max-width: 1024px)');
-    const syncIndex = () => (termIndex.open = !compactIndex.matches);
-    compactIndex.addEventListener('change', syncIndex);
-    syncIndex();
-  }
-
-  // 顶部吸顶 Tab 滚动监听与高亮 (Scrollspy)
-  const tabLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.term-tab-link'));
-  if (tabLinks.length > 0) {
-    const sectionIds = tabLinks
-      .map((link) => link.getAttribute('data-tab-target'))
-      .filter(Boolean) as string[];
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean) as HTMLElement[];
-
-    const updateActiveTab = () => {
-      const scrollPos = window.scrollY + 140; // 考虑 sticky tabs 偏移
-      let currentActiveId = '';
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const section = sections[i];
-        if (section && section.offsetTop <= scrollPos) {
-          currentActiveId = section.id;
-          break;
-        }
-      }
-
-      if (!currentActiveId && sections[0]) {
-        currentActiveId = sections[0].id;
-      }
-
-      for (const link of tabLinks) {
-        const target = link.getAttribute('data-tab-target');
-        const isActive = target === currentActiveId;
-        link.classList.toggle('active', isActive);
-        if (isActive) {
-          link.setAttribute('aria-current', 'true');
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      }
-    };
-
-    window.addEventListener('scroll', updateActiveTab, { passive: true });
-    updateActiveTab();
-  }
-</script>

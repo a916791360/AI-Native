@@ -3,79 +3,94 @@ id: computer-use
 nameZh: 计算机操作
 nameEn: Computer Use
 abbreviations: []
-aliases: []
-summary: AI 通过识别界面并执行点击、输入或滚动等操作来完成计算机任务的能力。
+aliases:
+  - value: 电脑操控
+    language: zh-CN
+  - value: GUI Agent
+    language: zh-CN
+summary: 让多模态 Agent 直接通过截图识别桌面界面并输出鼠标点击、键盘输入与滚动指令，接管没有 API 的图形软件。
 domain: agents-tool-use-automation
 difficulty: intermediate
 ring: core
 status: verified
 priority: 1
-featured: false
+featured: true
 publishedAt: '2026-08-20'
-updatedAt: '2026-08-20'
-verifiedAt: '2026-08-20'
+updatedAt: '2026-12-03'
+verifiedAt: '2026-12-03'
 sources:
-  - id: anthropic-effective-agents
-    type: engineering-practice
-    title: Building Effective Agents
-    url: https://www.anthropic.com/engineering/building-effective-agents
+  - id: anthropic-computer-use-2024
+    type: official-doc
+    title: Developing a computer use model
+    url: https://www.anthropic.com/news/developing-computer-use
     publisher: Anthropic
-    publishedAt: '2024-12-19'
-    accessedAt: '2026-07-29'
-  - id: anthropic-trustworthy-agents
-    type: research-institute
-    title: Trustworthy Agents in Practice
-    url: https://www.anthropic.com/research/trustworthy-agents
-    publisher: Anthropic
-    accessedAt: '2026-07-29'
+    publishedAt: '2024-10-22'
+    accessedAt: '2026-12-03'
+  - id: openai-operator-cua-2025
+    type: official-doc
+    title: Computer-Using Agent
+    url: https://openai.com/index/computer-using-agent/
+    publisher: OpenAI
+    publishedAt: '2025-01-23'
+    accessedAt: '2026-12-03'
 chain: 4
-chainRole: advanced
+chainRole: core
 boundaries:
-  solves: 让 Agent 像人一样看屏幕、点鼠标与敲键盘，接管没有接口的桌面软件。
-  notSolves: 不解决稳定性与速度问题，它比接口调用慢一到两个数量级且容易点错。
+  solves: 绕过老旧桌面软件、封闭 ERP 或无开放接口的遗留系统限制，让 Agent 像人类员工一样直接看着屏幕点按钮、填表单。
+  notSolves: 比直接调 API 慢一到两个数量级、更费多模态 Token 且极易受弹窗与界面改版干扰；绝不能跳过沙箱隔离与高危操作人工确认。
   confusions:
+    - with: model-context-protocol
+      difference: MCP 通过结构化协议直接读写后端数据与工具（稳、快、省成本）；Computer Use 是没有接口时的最后兜底手段，靠“看像素+点坐标”模拟人手操作。
     - with: browser-use
-      difference: 计算机操作覆盖整个桌面，浏览器操作只覆盖网页，后者的识别与回放更容易稳定。
-    - with: autonomous-agent
-      difference: 自主智能体描述的是决策自主程度，计算机操作描述的是作用在哪一层界面。
-minAction: 用约 30 分钟，在你全程监视下让 Agent 操作一次桌面软件，只做只读动作，记下它认错的图标或按钮。
+      difference: 计算机操作覆盖整个操作系统桌面与任意本地客户端；浏览器操作聚焦网页 DOM 与浏览器内交互，后者更容易结合 DOM 树做稳定定位。
+minAction: 约 20 分钟，在隔离测试环境里让具备界面操作能力的 Agent 完成一次“只读查询”（如打开网站筛价格并整理表格），全程计步并记下它每次点击的平均等待秒数和点偏次数。
 ---
 
 <h2 id="what-it-is">它是什么</h2>
 
-计算机操作是 AI 通过识别界面并执行点击、输入或滚动等操作来完成计算机任务的能力。在Agent、工具调用与自动化中，计算机操作主要用于让 Agent 像人一样看屏幕、点鼠标与敲键盘，接管没有接口的桌面软件。[S1][S2]
+计算机操作（Computer Use，业界也称 GUI Agent）是一种**让多模态模型直接“看电脑截图、算像素坐标、模拟鼠键动作”来使用图形界面的执行模式**——它不是传统按固定坐标录制的 RPA 宏脚本，而是每操作一步都重新看一眼屏幕、再决定下一步点哪里。
+
+一个直白类比：如果调用 API 是直接进餐厅后厨按标准菜单下单，Computer Use 就是派一个助理去前厅排队、看电子屏、用手点自助点餐机——通用性极强（只要人能点的软件它都能点），但速度、稳定性和成本天然比不上直接接后厨接口。
 
 <h2 id="why-it-matters">为什么需要它</h2>
 
-掌握计算机操作的核心价值在于明确其适用范围与设计目标。如果脱离具体业务约束，不解决稳定性与速度问题，它比接口调用慢一到两个数量级且容易点错。作为Agent、工具调用与自动化的核心概念，透彻掌握计算机操作有助于推导整个系统的设计基准。
+真实企业里充斥着大量“根本没有 API、甚至源码都没人敢动”的遗留桌面系统（老财务软件、行业专有 ERP、政务申报客户端、内部审批桌面端）。过去只能靠脆弱的 RPA 按固定元素路径硬写脚本，界面稍微挪动 10 像素就全线报错。Computer Use 让 Agent 获得了泛化视觉理解能力，能看懂意外弹窗并临场应变，把自动化边界推向了传统 API 够不到的最后 20% 存量软件。
 
 <h2 id="how-it-works">它如何工作</h2>
 
-在系统运转过程中，计算机操作的实现重点在于输入约束、中间处理与输出验证的闭环。具体到工程落地，围绕「让 Agent 像人一样看屏幕、点鼠标与敲键盘，接管没有接口的桌面软件」这一核心任务，计算机操作在运行时会针对输入与约束进行动态校验，并通过标准处理链路达成预期状态。通过将抽象目标拆解为可复核的步骤，计算机操作能够稳定支撑上层应用的业务逻辑。
+一轮标准的 Computer Use 运行循环由四个动作不断重复：
+
+- **截屏感知**：沙箱环境截取当前屏幕画面，连同当前任务目标一起发送给具备 GUI 定位能力的多模态模型。
+- **动作决策**：模型识别界面控件位置，输出结构化操作指令（例如 `click(x=420, y=310)`、`type("2026Q4")`、`scroll(down)`）。
+- **沙箱执行**：宿主运行环境在隔离虚拟机或容器内执行键鼠事件。
+- **视觉验证循环**：等待界面刷新后再次截屏，判断刚才有没有点中、是否弹出了验证码或二次确认窗，直到目标完成或触发人工接管。
 
 <h2 id="confusions">必须澄清的误会</h2>
 
-**计算机操作 ≠ 浏览器操作。** 计算机操作覆盖整个桌面，浏览器操作只覆盖网页，后者的识别与回放更容易稳定。
-**计算机操作 ≠ 自主智能体。** 自主智能体描述的是决策自主程度，计算机操作描述的是作用在哪一层界面。
+**Computer Use ≠ 有 API 也要改用看屏幕操作。** 产品选型里必须坚持严格优先级：**能用 API / [MCP](/terms/model-context-protocol/) 的绝不用浏览器模拟；能用网页 DOM 自动化的绝不用纯像素桌面操控。** 纯视觉点击一步就需要上传高清截图并推理数秒，20 步操作可能耗掉 1 分钟与高额多模态 Token。
+
+**Computer Use ≠ 直接放进员工日常电脑裸跑安全无忧。** 界面里的恶意网页文字可能藏着视觉提示词注入（诱导模型把本地文件发走或误点删除），生产中必须放进最小权限沙箱，并在付款、删数据、外发消息前强制插入 [人在回路](/terms/human-in-the-loop/) 确认。
 
 <h2 id="example">真实例子</h2>
 
-例如在推进Agent、工具调用与自动化相关的实际工程中，团队若要达成让 Agent 像人一样看屏幕、点鼠标与敲键盘，接管没有接口的桌面软件。，往往会以计算机操作作为关键控制点或评价标准。深入研读 Building Effective Agents 和 Trustworthy Agents in Practice 中给出的案例与方案，能够清晰还原计算机操作在端到端链路里的输入输出约束与实际运转效果。
+2024 年 10 月 Anthropic 率先开放 Claude Computer Use 能力，2025 年 1 月 OpenAI 推出基于 Computer-Using Agent 的 Operator。一家外贸报关团队尝试用它替代老旧海关客户端的手工录单：虽然能跑通 80% 的标准单据，但遇到验证码、会话超时弹窗和网络抖动时极易反复重试导致重复提交。团队最终改成**“人机接力模式”**：Agent 在隔离容器内完成资料预填并停在“最终提交”按钮前截屏汇总，由人工一眼复核后亲手点击提交。
 
-<h2 id="tradeoffs">什么时候适合与不适合</h2>
+<h2 id="tradeoffs">适合与不适合</h2>
 
-**适合的场景**：当系统面临明确的需求，且目标集中在让 Agent 像人一样看屏幕、点鼠标与敲键盘，接管没有接口的桌面软件时，引入计算机操作能提供坚实的方法论支撑与执行标准。
+**适合的场景**：无开放 API 的老旧桌面/行业软件信息搬运、跨多个封闭系统的低频长尾操作、带人类最终拍板的表单预填与 UI 冒烟测试。
 
-**不适合的场景**：如果面临超出边界的挑战，尤其是不解决稳定性与速度问题，它比接口调用慢一到两个数量级且容易点错，切忌将计算机操作作为兜底方案，否则容易引发过度设计或隐藏系统瓶颈。
+**不适合的场景**：高频大并发的核心交易链路、已经提供标准 REST API 或 MCP 接口的现代 SaaS、以及无人值守的资金转账与不可逆删除操作。
 
 <h2 id="try-it">亲自试一下</h2>
 
-拿一件你正在处理的事试一次：用约 30 分钟，在你全程监视下让 Agent 操作一次桌面软件，只做只读动作，记下它认错的图标或按钮。
+约 20 分钟。在安全的测试虚拟机或公开只读网页里，交给具备 Computer Use 能力的 Agent 一个 6 步以内的只读检索填表任务。**观察点是：记录它完成这 6 步总共截了多少张图、花了多少秒，再对比如果你直接给它一个现成 API 工具需要几秒——这个量级差就是你做技术选型时的核心判断依据。**
 
 <h2 id="next">接下来学什么</h2>
 
-建议接着研读 [AI Agent](/terms/ai-agent/) 与 [大语言模型](/terms/large-language-model/)，从不同维度审视计算机操作与其他架构模块的协同配合。将计算机操作放回整体生命周期中审视，有助于形成更加立体的系统认知。
+认清了“看屏幕点鼠标”的兜底定位后，立刻去第 5 站对照阅读 [模型上下文协议（MCP）](/terms/model-context-protocol/) 与 [函数调用](/terms/function-calling/)，再看第 8 站的 [人在回路](/terms/human-in-the-loop/) 与 [提示词注入](/terms/prompt-injection/)，补全高危执行层的安全防线。
 
 <h2 id="sources-and-revisions">来源与修订</h2>
 
-本篇关于计算机操作的内容参考了 Building Effective Agents 和 Trustworthy Agents in Practice 等专业文献与行业实践规范。技术核验完成于 2026-08-20，若后续该领域的官方接口规范、学术共识或基准评测出现重大更新，应基于一手变更事实启动对计算机操作正文的同步修订。
+视觉截图循环、沙箱隔离与安全提示参考 Anthropic 官方发布 **Developing a computer use model**（2024-10-22）及 OpenAI 的 **Computer-Using Agent**（2025-01-23）。
+
+修订日期 2026-12-03：由旧目录模板重写为 A 档热词决策页，明确 GUI 操控相对 API/MCP 的优先级排序与沙箱确认红线。

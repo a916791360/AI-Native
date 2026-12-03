@@ -46,12 +46,12 @@ describe('stage 8 catalog plan', () => {
       project.terms.filter(({ data }) => isSelectableTerm(data)).map(({ data }) => data.id),
     );
 
-    expect(project.terms).toHaveLength(327);
+    expect(project.terms).toHaveLength(332);
     expect(catalogued).toHaveLength(0);
     expect(drafts).toHaveLength(0);
-    // I6-03：C 档 150 条合并降级，剩下的 177 条才是可独立选择的入口。
-    expect(verified).toHaveLength(177);
-    expect(deprecated).toHaveLength(150);
+    // 热词焕新后：148 条 C 档已合并降级，184 条（47 核心热词 + 137 全库兜底）为可独立选择入口。
+    expect(verified).toHaveLength(184);
+    expect(deprecated).toHaveLength(148);
 
     // 「不再单独成页」的判据不是数字，而是这两条：每条废弃词条都写明了去向，
     // 且去向必须是另一条**仍然作为入口存在**的词条——否则旧链接只是从一个

@@ -1,0 +1,136 @@
+---
+import type { WorkbenchTerm } from '@/lib/workbench/data';
+
+interface Props {
+  term: WorkbenchTerm;
+  headingLevel?: 'h1' | 'h2';
+  interactiveLinks?: boolean;
+  titleId?: string;
+}
+
+const { term, headingLevel = 'h2', interactiveLinks = true, titleId } = Astro.props;
+
+const RELATION_LABEL: Record<string, string> = {
+  prerequisite: '前置基础',
+  component: '组成部件',
+  comparison: '易混对照',
+  application: '工程应用',
+};
+---
+
+<div class="insight-card" data-insight-term={term.id}>
+  <header class="insight-header">
+    <div class="insight-badges">
+      <a class="insight-station-pill" href={`/map/#station-${term.chain}`}>
+        第 {term.chain} 站 · {term.stationShort}
+      </a>
+      <span class={`insight-tier-pill ${term.tier === 'hot' ? 'is-hot' : 'is-fallback'}`}>
+        {term.tier === 'hot' ? '核心热词' : '全库兜底'}
+      </span>
+      <span class="insight-reading-time">约 3 分钟</span>
+    </div>
+    {
+      headingLevel === 'h1' ? (
+        <h1 id={titleId} class="insight-title">
+          {term.nameZh}
+        </h1>
+      ) : (
+        <h2 id={titleId} class="insight-title">
+          {term.nameZh}
+        </h2>
+      )
+    }
+    <p class="insight-en">
+      {term.nameEn}
+      {term.abbreviations.length > 0 && ` · ${term.abbreviations.join(' / ')}`}
+    </p>
+  </header>
+
+  <section class="insight-block">
+    <p class="insight-step">01 · 一句话先听懂</p>
+    <p class="insight-summary">{term.summary}</p>
+    {term.intuition && <p class="insight-intuition">{term.intuition}</p>}
+  </section>
+
+  <section class="insight-block">
+    <p class="insight-step">02 · 在 8 步链路里的位置</p>
+    <p class="insight-chain-context">
+      <strong>第 {term.chain} 站 · {term.stationTitle}</strong>：{term.stationQuestion}
+    </p>
+    {
+      term.related.length > 0 && (
+        <div class="insight-related-row" aria-label="上下游关联词">
+          {term.related.map((rel) => (
+            <a
+              class="insight-related-chip"
+              href={`/terms/${rel.id}/`}
+              data-wb-jump={interactiveLinks ? rel.id : undefined}
+            >
+              <span class="chip-role">{RELATION_LABEL[rel.type] ?? '关联'}</span>
+              <span>{rel.nameZh}</span>
+            </a>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  {
+    term.confusions.length > 0 && (
+      <section class="insight-block">
+        <p class="insight-step">03 · 别和这些词搞混</p>
+        <div class="insight-confusions">
+          {term.confusions.map((item) => (
+            <div class="confusion-item">
+              <div class="confusion-head">
+                <span class="confusion-vs">vs</span>
+                {item.selectable ? (
+                  <a
+                    class="confusion-link"
+                    href={`/terms/${item.id}/`}
+                    data-wb-jump={interactiveLinks ? item.id : undefined}
+                  >
+                    {item.nameZh} →
+                  </a>
+                ) : (
+                  <span class="confusion-name">{item.nameZh}</span>
+                )}
+              </div>
+              <p class="confusion-diff">{item.difference}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="insight-block">
+    <p class="insight-step">04 · 产品决策与上手边界</p>
+    <dl class="insight-boundary-list">
+      {
+        term.solves && (
+          <div class="boundary-row is-solves">
+            <dt>✓ 解决什么</dt>
+            <dd>{term.solves}</dd>
+          </div>
+        )
+      }
+      {
+        term.notSolves && (
+          <div class="boundary-row is-not-solves">
+            <dt>✕ 不解决什么</dt>
+            <dd>{term.notSolves}</dd>
+          </div>
+        )
+      }
+      {
+        term.minAction && (
+          <div class="boundary-row is-action">
+            <dt>⚡ 最小验证</dt>
+            <dd>{term.minAction}</dd>
+          </div>
+        )
+      }
+    </dl>
+  </section>
+</div>

@@ -1,0 +1,93 @@
+---
+id: vibe-coding
+nameZh: 氛围编程
+nameEn: Vibe Coding
+abbreviations: []
+aliases:
+  - value: AI 辅助原型编程
+    language: zh-CN
+summary: 用自然语言向编程 Agent 描述意图、由 AI 主导生成并反复运行修改代码，人只验收结果而不过度逐行手写细节的开发方式。
+domain: agents-tool-use-automation
+difficulty: beginner
+ring: core
+status: verified
+priority: 1
+featured: true
+publishedAt: '2026-12-03'
+updatedAt: '2026-12-03'
+verifiedAt: '2026-12-03'
+sources:
+  - id: karpathy-vibe-coding-2025
+    type: personal
+    title: Andrej Karpathy on Vibe Coding
+    url: https://x.com/karpathy/status/1886192184808149383
+    publisher: X / Andrej Karpathy
+    publishedAt: '2025-02-02'
+    accessedAt: '2026-12-03'
+  - id: simon-willison-vibe-coding-2025
+    type: engineering-practice
+    title: Not all AI-assisted programming is vibe coding
+    url: https://simonwillison.net/2025/Mar/19/vibe-coding/
+    publisher: Simon Willison's Weblog
+    publishedAt: '2025-03-19'
+    accessedAt: '2026-12-03'
+chain: 4
+chainRole: core
+boundaries:
+  solves: 把产品经理与非研发人员从静态线框图解放出来，几十分钟内用自然语言直接做出能点、能跑的交互原型或个人小工具。
+  notSolves: 不自动保证安全、权限边界、长期可维护性与线上高并发稳定；把未经评审的黑盒代码直接推上核心生产系统极易埋下灾难债务。
+  confusions:
+    - with: ai-agent
+      difference: AI Agent 是能读写文件、跑终端并自我修正的底层执行体；Vibe Coding 是人类放弃逐行代码审查、靠“看运行结果提需求”来驱动编程 Agent 的协作模式。
+    - with: agentic-workflow
+      difference: 智能体工作流强调把可重复步骤封装成受控管线；Vibe Coding 是高度即兴、探索式的人机对话试错，适合从 0 到 1 验原型。
+minAction: 约 30 分钟，用自然语言向编程 Agent 描述一个带真实数据的单页交互小工具（如成本计算器或表单校验器），跑通后故意提 3 个边缘异常输入，记录它自己没想到的漏洞。
+---
+
+<h2 id="what-it-is">它是什么</h2>
+
+Vibe Coding（氛围编程）是一种**以自然语言意图和运行结果验收为中心、把具体代码实现完全交给编程 Agent 完成的软件构建方式**——它不是“用 AI 自动补全几行代码”，而是工作流从“写代码”彻底切换为“提需求 → 看效果 → 贴报错 → 再改一轮”。
+
+一个形象类比是导演与摄影师：传统编程像自己扛机器调光圈，Vibe Coding 像坐在监视器前直接说“这里节奏太慢、灯光再暖一点”，只要画面对了就不深究底层的参数细节。
+
+<h2 id="why-it-matters">为什么需要它</h2>
+
+对 AI 产品经理与业务转型者而言，Vibe Coding 打破了“想法 → 画静态原型 → 排期等研发 → 2 周后才看到真东西”的漫长链路。现在花半小时就能亲手跑出一个可点击、可喂真数据的验证原型，把原本靠嘴辩论的需求分歧提前拉到真实交互里暴露出来。
+
+<h2 id="how-it-works">它如何工作</h2>
+
+一轮典型的 Vibe Coding 闭环依赖具备工具能力的编程 Agent：
+
+- **意图输入**：人类用业务语言描述目标、视觉风格与核心交互，而不是写伪代码或类结构。
+- **自主读写与执行**：编程 Agent 自动创建文件、安装依赖、运行本地服务并读取终端或浏览器报错。
+- **结果驱动迭代**：人类不逐行阅读 Diff，而是直接体验界面、截图或把报错原文丢回对话框，直到外部行为满足预期。
+
+<h2 id="confusions">必须澄清的误会</h2>
+
+**Vibe Coding ≠ 所有 AI 辅助编程。** 资深工程师用 AI 写代码但依然逐行 Review、写自动化测试、把控架构边界，那是工程级 AI 辅助开发（AI-assisted engineering）；真正意义上的 Vibe Coding 特指“几乎不审底层代码、只看运行结果是否顺眼”的快速探索模式。
+
+**Vibe Coding ≠ 生产级软件不再需要工程规范。** 原型跑通只占生产软件生命周期的一小部分；一旦涉及用户账号鉴权、支付、数据隐私、并发性能与多人长期协作，没人能看懂的黑盒代码在出故障时根本无从下手。
+
+<h2 id="example">真实例子</h2>
+
+2025 年 2 月 Andrej Karpathy 提出“Vibe Coding”一词后迅速破圈，大量产品经理在需求评审前用它半小时做出可交互 Demo，把原本需要 3 天评审扯皮的界面方案在 15 分钟内对齐。但同年也密集爆发多起“纯 Vibe Coding 上线的 SaaS 被人直接通过前端暴露的 API Key 刷爆账单、数据库未设行级权限导致全库泄露”的真实事故——分界线非常清楚：**验证想法用 Vibe Coding，上真实生产必须补回契约、安全审计与测试门禁**。
+
+<h2 id="tradeoffs">适合与不适合</h2>
+
+**适合的场景**：一次性内部效率小工具、需求评审前的可点击高保真原型、个人静态展示站、快速验证某个模型 API 效果的 PoC。
+
+**不适合的场景**：涉及资金交易、核心业务数据库写入、多租户权限隔离、或需要团队持续迭代半年以上的核心生产系统（此类项目必须切换为带契约评审、代码审查与自动化测试的工程化 AI 开发）。
+
+<h2 id="try-it">亲自试一下</h2>
+
+约 30 分钟。选一个你手头真实存在的静态方案，用自然语言让编程 Agent 做出可交互单页原型。**观察点不是“第一版做得有多快”，而是故意输入空值、超长文本和连续狂点按钮后，它默认漏掉了哪些你在生产里绝不能容忍的边界问题。**
+
+<h2 id="next">接下来学什么</h2>
+
+体验完从自然语言直接产出可运行软件后，去第 4 站看 [AI Agent](/terms/ai-agent/) 理解它背后的工具闭环，再去第 6 站看 [Agent Skills](/terms/agent-skills/) 与第 8 站看 [AI 护栏](/terms/ai-guardrail/)，掌握如何把即兴原型升级为受控生产系统。
+
+<h2 id="sources-and-revisions">来源与修订</h2>
+
+术语起源参考 Andrej Karpathy 的原始定义帖 **Andrej Karpathy on Vibe Coding**（2025-02-02）；关于“Vibe Coding 与负责任的 AI 辅助工程开发之边界”参考 Simon Willison 的专题辨析 **Not all AI-assisted programming is vibe coding**（2025-03-19）。
+
+修订日期 2026-12-03：作为 2025–2026 高频核心热词新建，明确原型提速价值与生产级安全/维护红线。

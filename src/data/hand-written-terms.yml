@@ -119,3 +119,45 @@ terms:
   - id: prompt-injection
     reason: I6-02 站点骨架：第 8 站 coreTerms。原为模板正文，按「内容层 / 结构层 / 权限层」重写
     rewrittenAt: '2026-09-21'
+
+  # ---- 2026-12 热词焕新：新增爆火新词 + 复活/重写核心热词 --------------------
+
+  - id: reasoning-model
+    reason: 热词焕新新建：2025–2026 核心爆火词，区分测试时扩展慢思考与思维链提示
+    rewrittenAt: '2026-12-03'
+
+  - id: context-rot
+    reason: 热词焕新新建：长上下文生产治理核心现象，连接上下文窗口与上下文工程
+    rewrittenAt: '2026-12-03'
+
+  - id: vibe-coding
+    reason: 热词焕新新建：AI 辅助原型编程高频热词，划清原型探索与生产级工程边界
+    rewrittenAt: '2026-12-03'
+
+  - id: agent-to-agent
+    reason: 热词焕新新建：A2A 跨系统智能体协作协议，明确与 MCP 的垂直/水平互补关系
+    rewrittenAt: '2026-12-03'
+
+  - id: deep-research
+    reason: 热词焕新新建：多轮异步研究型 Agent 范式，划清与单轮联网 RAG 的成本和核查边界
+    rewrittenAt: '2026-12-03'
+
+  - id: chain-of-thought
+    reason: 热词焕新复活并重写：高频核心热词，补齐与原生推理模型的边界对照
+    rewrittenAt: '2026-12-03'
+
+  - id: mixture-of-experts
+    reason: 热词焕新复活并重写：MoE 稀疏架构核心热词，写清总参/激活参与部署显存反差
+    rewrittenAt: '2026-12-03'
+
+  - id: multi-agent-system
+    reason: 热词焕新重写：原为目录模板正文，按主控 + Subagent 上下文隔离与并行互审重写
+    rewrittenAt: '2026-12-03'
+
+  - id: multimodal-ai
+    reason: 热词焕新重写：原为目录模板正文，按原生多模态、图文 Token 成本与专用 OCR 分工重写
+    rewrittenAt: '2026-12-03'
+
+  - id: computer-use
+    reason: 热词焕新重写：原为目录模板正文，按 GUI 像素循环、API/MCP 优先级与沙箱确认红线重写
+    rewrittenAt: '2026-12-03'

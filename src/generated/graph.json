@@ -12,8 +12,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 492,
-        "y": 665
+        "x": 439,
+        "y": 662
       }
     },
     {
@@ -27,8 +27,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 476,
-        "y": 665
+        "x": 424,
+        "y": 660
       }
     },
     {
@@ -42,8 +42,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 460,
-        "y": 664
+        "x": 409,
+        "y": 658
       }
     },
     {
@@ -57,8 +57,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 564,
-        "y": 58
+        "x": 591,
+        "y": 62
       }
     },
     {
@@ -72,8 +72,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 928,
-        "y": 335
+        "x": 929,
+        "y": 382
       }
     },
     {
@@ -87,8 +87,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 579,
-        "y": 60
+        "x": 606,
+        "y": 64
       }
     },
     {
@@ -102,8 +102,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 444,
-        "y": 662
+        "x": 394,
+        "y": 656
       }
     },
     {
@@ -122,6 +122,21 @@
       }
     },
     {
+      "id": "agent-to-agent",
+      "label": "A2A 智能体协作协议",
+      "labelEn": "Agent2Agent Protocol",
+      "url": "/terms/agent-to-agent/",
+      "summary": "规定不同厂商、不同框架构建的 AI Agent 如何互相发现能力、委派长耗时任务并同步进度的开放通信协议。",
+      "domain": "agents-tool-use-automation",
+      "difficulty": "intermediate",
+      "ring": "core",
+      "status": "verified",
+      "position": {
+        "x": 804,
+        "y": 144
+      }
+    },
+    {
       "id": "agentic-workflow",
       "label": "Agent 工作流",
       "labelEn": "Agentic Workflow",
@@ -132,8 +147,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 700,
-        "y": 90
+        "x": 719,
+        "y": 98
       }
     },
     {
@@ -147,8 +162,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 428,
-        "y": 661
+        "x": 379,
+        "y": 653
       }
     },
     {
@@ -177,8 +192,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 413,
-        "y": 659
+        "x": 364,
+        "y": 649
       }
     },
     {
@@ -192,8 +207,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 397,
-        "y": 656
+        "x": 350,
+        "y": 646
       }
     },
     {
@@ -207,8 +222,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 595,
-        "y": 63
+        "x": 621,
+        "y": 67
       }
     },
     {
@@ -222,8 +237,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 803,
-        "y": 143
+        "x": 815,
+        "y": 152
       }
     },
     {
@@ -237,8 +252,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 382,
-        "y": 653
+        "x": 335,
+        "y": 642
       }
     },
     {
@@ -252,8 +267,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 366,
-        "y": 650
+        "x": 321,
+        "y": 637
       }
     },
     {
@@ -267,8 +282,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 351,
-        "y": 646
+        "x": 308,
+        "y": 633
       }
     },
     {
@@ -282,8 +297,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 336,
-        "y": 642
+        "x": 294,
+        "y": 628
       }
     },
     {
@@ -297,8 +312,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 322,
-        "y": 638
+        "x": 281,
+        "y": 622
       }
     },
     {
@@ -312,8 +327,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 814,
-        "y": 151
+        "x": 825,
+        "y": 160
       }
     },
     {
@@ -342,8 +357,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 307,
-        "y": 633
+        "x": 268,
+        "y": 617
       }
     },
     {
@@ -357,8 +372,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 930,
-        "y": 346
+        "x": 928,
+        "y": 393
       }
     },
     {
@@ -372,8 +387,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 824,
-        "y": 160
+        "x": 835,
+        "y": 169
       }
     },
     {
@@ -387,8 +402,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 293,
-        "y": 627
+        "x": 255,
+        "y": 611
       }
     },
     {
@@ -402,8 +417,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 930,
-        "y": 357
+        "x": 926,
+        "y": 403
       }
     },
     {
@@ -417,8 +432,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 279,
-        "y": 622
+        "x": 242,
+        "y": 604
       }
     },
     {
@@ -432,8 +447,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 930,
-        "y": 369
+        "x": 923,
+        "y": 414
       }
     },
     {
@@ -447,8 +462,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 929,
-        "y": 380
+        "x": 920,
+        "y": 425
       }
     },
     {
@@ -462,8 +477,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 266,
-        "y": 616
+        "x": 230,
+        "y": 597
       }
     },
     {
@@ -477,8 +492,23 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 252,
-        "y": 609
+        "x": 218,
+        "y": 591
+      }
+    },
+    {
+      "id": "chain-of-thought",
+      "label": "思维链提示",
+      "labelEn": "Chain-of-Thought Prompting",
+      "url": "/terms/chain-of-thought/",
+      "summary": "通过在提示词中要求或示范分步推演过程，让模型把复杂计算与逻辑判断拆成中间步骤再下结论的方法。",
+      "domain": "prompt-context-engineering",
+      "difficulty": "beginner",
+      "ring": "core",
+      "status": "verified",
+      "position": {
+        "x": 844,
+        "y": 177
       }
     },
     {
@@ -492,8 +522,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 928,
-        "y": 391
+        "x": 917,
+        "y": 435
       }
     },
     {
@@ -507,8 +537,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 240,
-        "y": 603
+        "x": 207,
+        "y": 583
       }
     },
     {
@@ -522,8 +552,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 926,
-        "y": 402
+        "x": 913,
+        "y": 446
       }
     },
     {
@@ -537,8 +567,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 227,
-        "y": 596
+        "x": 196,
+        "y": 576
       }
     },
     {
@@ -552,8 +582,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 215,
-        "y": 588
+        "x": 185,
+        "y": 568
       }
     },
     {
@@ -561,14 +591,14 @@
       "label": "计算机操作",
       "labelEn": "Computer Use",
       "url": "/terms/computer-use/",
-      "summary": "AI 通过识别界面并执行点击、输入或滚动等操作来完成计算机任务的能力。",
+      "summary": "让多模态 Agent 直接通过截图识别桌面界面并输出鼠标点击、键盘输入与滚动指令，接管没有 API 的图形软件。",
       "domain": "agents-tool-use-automation",
       "difficulty": "intermediate",
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 923,
-        "y": 414
+        "x": 908,
+        "y": 456
       }
     },
     {
@@ -582,8 +612,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 920,
-        "y": 425
+        "x": 903,
+        "y": 467
       }
     },
     {
@@ -597,8 +627,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 917,
-        "y": 436
+        "x": 897,
+        "y": 477
       }
     },
     {
@@ -612,8 +642,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 912,
-        "y": 447
+        "x": 891,
+        "y": 487
       }
     },
     {
@@ -627,8 +657,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 203,
-        "y": 581
+        "x": 175,
+        "y": 560
       }
     },
     {
@@ -642,8 +672,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 714,
-        "y": 95
+        "x": 636,
+        "y": 71
       }
     },
     {
@@ -657,8 +687,23 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 907,
-        "y": 457
+        "x": 885,
+        "y": 497
+      }
+    },
+    {
+      "id": "context-rot",
+      "label": "上下文腐烂",
+      "labelEn": "Context Rot",
+      "url": "/terms/context-rot/",
+      "summary": "随着输入上下文不断变长，模型召回精准度、指令遵循与推理稳定性显著下滑的现象，即使远未触及窗口上限。",
+      "domain": "prompt-context-engineering",
+      "difficulty": "intermediate",
+      "ring": "core",
+      "status": "verified",
+      "position": {
+        "x": 853,
+        "y": 186
       }
     },
     {
@@ -672,8 +717,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 611,
-        "y": 65
+        "x": 531,
+        "y": 56
       }
     },
     {
@@ -687,8 +732,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 192,
-        "y": 573
+        "x": 165,
+        "y": 551
       }
     },
     {
@@ -702,8 +747,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 181,
-        "y": 564
+        "x": 156,
+        "y": 543
       }
     },
     {
@@ -717,8 +762,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 170,
-        "y": 556
+        "x": 147,
+        "y": 534
       }
     },
     {
@@ -732,8 +777,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 902,
-        "y": 468
+        "x": 877,
+        "y": 506
       }
     },
     {
@@ -747,8 +792,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 160,
-        "y": 547
+        "x": 138,
+        "y": 525
       }
     },
     {
@@ -762,8 +807,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 896,
-        "y": 479
+        "x": 870,
+        "y": 516
       }
     },
     {
@@ -777,8 +822,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 151,
-        "y": 538
+        "x": 130,
+        "y": 516
       }
     },
     {
@@ -792,8 +837,23 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 142,
-        "y": 529
+        "x": 123,
+        "y": 506
+      }
+    },
+    {
+      "id": "deep-research",
+      "label": "深度研究",
+      "labelEn": "Deep Research",
+      "url": "/terms/deep-research/",
+      "summary": "让 Agent 自主拆解研究问题、执行多轮检索与网页核查、交叉比对冲突证据并产出带出处长报告的异步工作流范式。",
+      "domain": "agents-tool-use-automation",
+      "difficulty": "beginner",
+      "ring": "core",
+      "status": "verified",
+      "position": {
+        "x": 862,
+        "y": 195
       }
     },
     {
@@ -807,8 +867,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 835,
-        "y": 169
+        "x": 870,
+        "y": 204
       }
     },
     {
@@ -822,8 +882,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 890,
-        "y": 489
+        "x": 862,
+        "y": 525
       }
     },
     {
@@ -837,8 +897,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 728,
-        "y": 101
+        "x": 732,
+        "y": 103
       }
     },
     {
@@ -852,8 +912,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 133,
-        "y": 519
+        "x": 115,
+        "y": 497
       }
     },
     {
@@ -867,8 +927,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 883,
-        "y": 499
+        "x": 853,
+        "y": 534
       }
     },
     {
@@ -897,8 +957,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 125,
-        "y": 509
+        "x": 109,
+        "y": 487
       }
     },
     {
@@ -912,8 +972,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 117,
-        "y": 499
+        "x": 103,
+        "y": 477
       }
     },
     {
@@ -927,8 +987,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 110,
-        "y": 489
+        "x": 97,
+        "y": 467
       }
     },
     {
@@ -942,8 +1002,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 104,
-        "y": 479
+        "x": 92,
+        "y": 456
       }
     },
     {
@@ -957,8 +1017,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 98,
-        "y": 468
+        "x": 87,
+        "y": 446
       }
     },
     {
@@ -972,8 +1032,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 875,
-        "y": 509
+        "x": 844,
+        "y": 543
       }
     },
     {
@@ -987,8 +1047,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 93,
-        "y": 457
+        "x": 83,
+        "y": 435
       }
     },
     {
@@ -1002,8 +1062,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 867,
-        "y": 519
+        "x": 835,
+        "y": 551
       }
     },
     {
@@ -1017,8 +1077,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 626,
-        "y": 68
+        "x": 650,
+        "y": 74
       }
     },
     {
@@ -1032,8 +1092,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 845,
-        "y": 178
+        "x": 877,
+        "y": 214
       }
     },
     {
@@ -1062,8 +1122,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 88,
-        "y": 447
+        "x": 80,
+        "y": 425
       }
     },
     {
@@ -1077,8 +1137,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 83,
-        "y": 436
+        "x": 77,
+        "y": 414
       }
     },
     {
@@ -1092,8 +1152,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 641,
-        "y": 72
+        "x": 665,
+        "y": 78
       }
     },
     {
@@ -1107,8 +1167,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 80,
-        "y": 425
+        "x": 74,
+        "y": 403
       }
     },
     {
@@ -1122,8 +1182,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 741,
-        "y": 107
+        "x": 745,
+        "y": 109
       }
     },
     {
@@ -1137,8 +1197,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 77,
-        "y": 414
+        "x": 72,
+        "y": 393
       }
     },
     {
@@ -1152,8 +1212,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 74,
-        "y": 402
+        "x": 71,
+        "y": 382
       }
     },
     {
@@ -1167,8 +1227,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 854,
-        "y": 187
+        "x": 885,
+        "y": 223
       }
     },
     {
@@ -1182,8 +1242,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 863,
-        "y": 196
+        "x": 891,
+        "y": 233
       }
     },
     {
@@ -1197,8 +1257,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 871,
-        "y": 206
+        "x": 897,
+        "y": 243
       }
     },
     {
@@ -1212,8 +1272,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 858,
-        "y": 529
+        "x": 825,
+        "y": 560
       }
     },
     {
@@ -1227,8 +1287,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 656,
-        "y": 76
+        "x": 679,
+        "y": 83
       }
     },
     {
@@ -1242,8 +1302,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 72,
-        "y": 391
+        "x": 70,
+        "y": 371
       }
     },
     {
@@ -1257,8 +1317,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 849,
-        "y": 538
+        "x": 815,
+        "y": 568
       }
     },
     {
@@ -1272,8 +1332,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 71,
-        "y": 380
+        "x": 70,
+        "y": 360
       }
     },
     {
@@ -1288,7 +1348,7 @@
       "status": "verified",
       "position": {
         "x": 70,
-        "y": 369
+        "y": 349
       }
     },
     {
@@ -1302,8 +1362,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 70,
-        "y": 357
+        "x": 71,
+        "y": 338
       }
     },
     {
@@ -1317,8 +1377,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 840,
-        "y": 547
+        "x": 804,
+        "y": 576
       }
     },
     {
@@ -1332,8 +1392,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 830,
-        "y": 556
+        "x": 793,
+        "y": 583
       }
     },
     {
@@ -1347,8 +1407,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 879,
-        "y": 216
+        "x": 903,
+        "y": 253
       }
     },
     {
@@ -1362,8 +1422,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 754,
-        "y": 114
+        "x": 758,
+        "y": 116
       }
     },
     {
@@ -1377,8 +1437,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 792,
-        "y": 408
+        "x": 735,
+        "y": 226
       }
     },
     {
@@ -1392,8 +1452,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 70,
-        "y": 346
+        "x": 72,
+        "y": 327
       }
     },
     {
@@ -1407,8 +1467,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 72,
-        "y": 335
+        "x": 74,
+        "y": 317
       }
     },
     {
@@ -1422,8 +1482,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 73,
-        "y": 323
+        "x": 77,
+        "y": 306
       }
     },
     {
@@ -1437,8 +1497,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 819,
-        "y": 564
+        "x": 782,
+        "y": 591
       }
     },
     {
@@ -1452,8 +1512,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 767,
-        "y": 121
+        "x": 770,
+        "y": 123
       }
     },
     {
@@ -1467,8 +1527,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 808,
-        "y": 573
+        "x": 770,
+        "y": 597
       }
     },
     {
@@ -1482,8 +1542,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 75,
-        "y": 312
+        "x": 80,
+        "y": 295
       }
     },
     {
@@ -1497,8 +1557,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 78,
-        "y": 301
+        "x": 83,
+        "y": 285
       }
     },
     {
@@ -1512,8 +1572,23 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 82,
-        "y": 290
+        "x": 87,
+        "y": 274
+      }
+    },
+    {
+      "id": "mixture-of-experts",
+      "label": "混合专家模型",
+      "labelEn": "Mixture of Experts",
+      "url": "/terms/mixture-of-experts/",
+      "summary": "在推理时由路由网络为每个 Token 仅激活一小部分专家子网络的稀疏模型架构，以大总参量换知识容量、以小激活量控算力成本。",
+      "domain": "large-language-models-generative-ai",
+      "difficulty": "intermediate",
+      "ring": "core",
+      "status": "verified",
+      "position": {
+        "x": 758,
+        "y": 604
       }
     },
     {
@@ -1527,8 +1602,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 797,
-        "y": 581
+        "x": 745,
+        "y": 611
       }
     },
     {
@@ -1542,8 +1617,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 86,
-        "y": 279
+        "x": 92,
+        "y": 264
       }
     },
     {
@@ -1557,8 +1632,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 671,
-        "y": 80
+        "x": 546,
+        "y": 57
       }
     },
     {
@@ -1572,8 +1647,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 886,
-        "y": 226
+        "x": 908,
+        "y": 264
       }
     },
     {
@@ -1587,8 +1662,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 532,
-        "y": 56
+        "x": 561,
+        "y": 58
       }
     },
     {
@@ -1596,14 +1671,14 @@
       "label": "多智能体系统",
       "labelEn": "Multi-Agent System",
       "url": "/terms/multi-agent-system/",
-      "summary": "由多个具有不同角色或能力的 Agent 协作完成任务的系统，需要处理通信、冲突和总体控制。",
+      "summary": "把复杂任务拆解给多个职责隔离、拥有独立上下文窗口的 Agent 或子代理协作完成，用并行探索与角色互审提升上限。",
       "domain": "agents-tool-use-automation",
-      "difficulty": "advanced",
+      "difficulty": "intermediate",
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 785,
-        "y": 588
+        "x": 692,
+        "y": 87
       }
     },
     {
@@ -1611,14 +1686,14 @@
       "label": "多模态人工智能",
       "labelEn": "Multimodal AI",
       "url": "/terms/multimodal-ai/",
-      "summary": "能够处理或生成文本、图像、音频、视频等两种以上信息模态的人工智能系统。",
+      "summary": "在统一模型内联合理解或生成文本、图像、音频与视频等多种信息形态的 AI 系统，让机器不再只读纯文字。",
       "domain": "multimodal-ai",
       "difficulty": "beginner",
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 686,
-        "y": 85
+        "x": 706,
+        "y": 92
       }
     },
     {
@@ -1632,8 +1707,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 90,
-        "y": 268
+        "x": 97,
+        "y": 253
       }
     },
     {
@@ -1647,8 +1722,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 773,
-        "y": 596
+        "x": 732,
+        "y": 617
       }
     },
     {
@@ -1662,8 +1737,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 95,
-        "y": 257
+        "x": 103,
+        "y": 243
       }
     },
     {
@@ -1677,8 +1752,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 893,
-        "y": 236
+        "x": 913,
+        "y": 274
       }
     },
     {
@@ -1692,8 +1767,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 101,
-        "y": 247
+        "x": 109,
+        "y": 233
       }
     },
     {
@@ -1707,8 +1782,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 107,
-        "y": 236
+        "x": 115,
+        "y": 223
       }
     },
     {
@@ -1722,8 +1797,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 114,
-        "y": 226
+        "x": 123,
+        "y": 214
       }
     },
     {
@@ -1737,8 +1812,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 121,
-        "y": 216
+        "x": 130,
+        "y": 204
       }
     },
     {
@@ -1752,8 +1827,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 129,
-        "y": 206
+        "x": 138,
+        "y": 195
       }
     },
     {
@@ -1767,8 +1842,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 899,
-        "y": 247
+        "x": 917,
+        "y": 285
       }
     },
     {
@@ -1782,8 +1857,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 137,
-        "y": 196
+        "x": 147,
+        "y": 186
       }
     },
     {
@@ -1797,8 +1872,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 146,
-        "y": 187
+        "x": 156,
+        "y": 177
       }
     },
     {
@@ -1812,8 +1887,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 155,
-        "y": 178
+        "x": 165,
+        "y": 169
       }
     },
     {
@@ -1827,8 +1902,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 165,
-        "y": 169
+        "x": 175,
+        "y": 160
       }
     },
     {
@@ -1842,8 +1917,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 176,
-        "y": 160
+        "x": 185,
+        "y": 152
       }
     },
     {
@@ -1872,8 +1947,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 186,
-        "y": 151
+        "x": 196,
+        "y": 144
       }
     },
     {
@@ -1887,8 +1962,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 760,
-        "y": 603
+        "x": 719,
+        "y": 622
       }
     },
     {
@@ -1902,8 +1977,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 197,
-        "y": 143
+        "x": 207,
+        "y": 137
       }
     },
     {
@@ -1917,8 +1992,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 748,
-        "y": 609
+        "x": 706,
+        "y": 628
       }
     },
     {
@@ -1932,8 +2007,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 209,
-        "y": 136
+        "x": 218,
+        "y": 129
       }
     },
     {
@@ -1947,8 +2022,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 905,
-        "y": 257
+        "x": 920,
+        "y": 295
       }
     },
     {
@@ -1962,8 +2037,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 910,
-        "y": 268
+        "x": 923,
+        "y": 306
       }
     },
     {
@@ -1977,8 +2052,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 734,
-        "y": 616
+        "x": 692,
+        "y": 633
       }
     },
     {
@@ -1992,8 +2067,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 721,
-        "y": 622
+        "x": 679,
+        "y": 637
       }
     },
     {
@@ -2007,8 +2082,23 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 707,
-        "y": 627
+        "x": 665,
+        "y": 642
+      }
+    },
+    {
+      "id": "reasoning-model",
+      "label": "推理模型",
+      "labelEn": "Reasoning Model",
+      "url": "/terms/reasoning-model/",
+      "summary": "在给出最终答案前主动消耗推理算力生成内部思考链的模型，用更长等待时间换取复杂逻辑与规划准确率。",
+      "domain": "large-language-models-generative-ai",
+      "difficulty": "beginner",
+      "ring": "core",
+      "status": "verified",
+      "position": {
+        "x": 926,
+        "y": 317
       }
     },
     {
@@ -2022,8 +2112,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 693,
-        "y": 633
+        "x": 650,
+        "y": 646
       }
     },
     {
@@ -2037,8 +2127,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 221,
-        "y": 128
+        "x": 230,
+        "y": 123
       }
     },
     {
@@ -2052,8 +2142,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 914,
-        "y": 279
+        "x": 928,
+        "y": 327
       }
     },
     {
@@ -2067,8 +2157,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 918,
-        "y": 290
+        "x": 929,
+        "y": 338
       }
     },
     {
@@ -2082,8 +2172,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 735,
-        "y": 226
+        "x": 792,
+        "y": 408
       }
     },
     {
@@ -2112,8 +2202,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 233,
-        "y": 121
+        "x": 242,
+        "y": 116
       }
     },
     {
@@ -2127,8 +2217,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 922,
-        "y": 301
+        "x": 930,
+        "y": 349
       }
     },
     {
@@ -2142,8 +2232,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 246,
-        "y": 114
+        "x": 255,
+        "y": 109
       }
     },
     {
@@ -2157,8 +2247,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 259,
-        "y": 107
+        "x": 268,
+        "y": 103
       }
     },
     {
@@ -2172,8 +2262,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 678,
-        "y": 638
+        "x": 636,
+        "y": 649
       }
     },
     {
@@ -2187,8 +2277,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 664,
-        "y": 642
+        "x": 621,
+        "y": 653
       }
     },
     {
@@ -2202,8 +2292,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 272,
-        "y": 101
+        "x": 281,
+        "y": 98
       }
     },
     {
@@ -2217,8 +2307,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 649,
-        "y": 646
+        "x": 606,
+        "y": 656
       }
     },
     {
@@ -2232,8 +2322,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 286,
-        "y": 95
+        "x": 294,
+        "y": 92
       }
     },
     {
@@ -2247,8 +2337,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 634,
-        "y": 650
+        "x": 591,
+        "y": 658
       }
     },
     {
@@ -2262,8 +2352,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 618,
-        "y": 653
+        "x": 576,
+        "y": 660
       }
     },
     {
@@ -2277,8 +2367,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 300,
-        "y": 90
+        "x": 308,
+        "y": 87
       }
     },
     {
@@ -2292,8 +2382,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 603,
-        "y": 656
+        "x": 561,
+        "y": 662
       }
     },
     {
@@ -2307,8 +2397,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 314,
-        "y": 85
+        "x": 321,
+        "y": 83
       }
     },
     {
@@ -2322,8 +2412,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 925,
-        "y": 312
+        "x": 930,
+        "y": 360
       }
     },
     {
@@ -2337,8 +2427,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 587,
-        "y": 659
+        "x": 546,
+        "y": 663
       }
     },
     {
@@ -2352,8 +2442,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 572,
-        "y": 661
+        "x": 531,
+        "y": 664
       }
     },
     {
@@ -2367,8 +2457,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 556,
-        "y": 662
+        "x": 515,
+        "y": 665
       }
     },
     {
@@ -2382,8 +2472,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 329,
-        "y": 80
+        "x": 335,
+        "y": 78
       }
     },
     {
@@ -2397,8 +2487,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 540,
-        "y": 664
+        "x": 500,
+        "y": 665
       }
     },
     {
@@ -2412,8 +2502,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 779,
-        "y": 128
+        "x": 782,
+        "y": 129
       }
     },
     {
@@ -2427,7 +2517,7 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 516,
+        "x": 515,
         "y": 55
       }
     },
@@ -2442,7 +2532,7 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 524,
+        "x": 485,
         "y": 665
       }
     },
@@ -2457,8 +2547,8 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 344,
-        "y": 76
+        "x": 350,
+        "y": 74
       }
     },
     {
@@ -2472,8 +2562,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 359,
-        "y": 72
+        "x": 364,
+        "y": 71
       }
     },
     {
@@ -2487,8 +2577,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 374,
-        "y": 68
+        "x": 379,
+        "y": 67
       }
     },
     {
@@ -2502,8 +2592,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 389,
-        "y": 65
+        "x": 394,
+        "y": 64
       }
     },
     {
@@ -2517,8 +2607,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 405,
-        "y": 63
+        "x": 409,
+        "y": 62
       }
     },
     {
@@ -2532,7 +2622,7 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 421,
+        "x": 424,
         "y": 60
       }
     },
@@ -2547,7 +2637,7 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 436,
+        "x": 439,
         "y": 58
       }
     },
@@ -2562,8 +2652,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 508,
-        "y": 665
+        "x": 469,
+        "y": 664
       }
     },
     {
@@ -2577,7 +2667,7 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 452,
+        "x": 454,
         "y": 57
       }
     },
@@ -2592,7 +2682,7 @@
       "ring": "extended",
       "status": "verified",
       "position": {
-        "x": 468,
+        "x": 469,
         "y": 56
       }
     },
@@ -2607,7 +2697,7 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 484,
+        "x": 485,
         "y": 55
       }
     },
@@ -2622,8 +2712,23 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 927,
-        "y": 323
+        "x": 930,
+        "y": 371
+      }
+    },
+    {
+      "id": "vibe-coding",
+      "label": "氛围编程",
+      "labelEn": "Vibe Coding",
+      "url": "/terms/vibe-coding/",
+      "summary": "用自然语言向编程 Agent 描述意图、由 AI 主导生成并反复运行修改代码，人只验收结果而不过度逐行手写细节的开发方式。",
+      "domain": "agents-tool-use-automation",
+      "difficulty": "beginner",
+      "ring": "core",
+      "status": "verified",
+      "position": {
+        "x": 454,
+        "y": 663
       }
     },
     {
@@ -2637,8 +2742,8 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 791,
-        "y": 136
+        "x": 793,
+        "y": 137
       }
     },
     {
@@ -2652,12 +2757,26 @@
       "ring": "core",
       "status": "verified",
       "position": {
-        "x": 548,
-        "y": 57
+        "x": 576,
+        "y": 60
       }
     }
   ],
   "edges": [
+    {
+      "id": "a2a-applied-in-multi-agent-system",
+      "source": "agent-to-agent",
+      "target": "multi-agent-system",
+      "type": "application",
+      "explanation": "当多智能体协作跨越部门或云厂商边界需要黑盒隔离时，A2A 协议为跨系统发现与异步派单提供统一接口。"
+    },
+    {
+      "id": "a2a-vs-mcp",
+      "source": "agent-to-agent",
+      "target": "model-context-protocol",
+      "type": "comparison",
+      "explanation": "MCP 解决单个 Agent 垂直连接工具与数据的标准；A2A 解决跨服务、跨厂商独立 Agent 水平委派任务的标准。"
+    },
     {
       "id": "agent-memory-applied-to-agent-planning",
       "source": "agent-memory",
@@ -2743,11 +2862,25 @@
       "explanation": "Agent 根据中间结果自己决定下一步，工作流自动化按预先定义的步骤和规则执行；前者动态规划，后者稳定可查。"
     },
     {
+      "id": "ai-agent-precedes-multi-agent-system",
+      "source": "ai-agent",
+      "target": "multi-agent-system",
+      "type": "prerequisite",
+      "explanation": "先跑稳单个 AI Agent 的工具与规划闭环，才值得按上下文隔离与并行互审需求拆分多智能体或子代理。"
+    },
+    {
       "id": "ai-agent-precedes-tool-use",
       "source": "ai-agent",
       "target": "tool-use",
       "type": "prerequisite",
       "explanation": "先理解 Agent 需要围绕目标循环行动，再看工具调用如何让模型获得读取和执行外部动作的能力。"
+    },
+    {
+      "id": "ai-agent-precedes-vibe-coding",
+      "source": "ai-agent",
+      "target": "vibe-coding",
+      "type": "prerequisite",
+      "explanation": "氛围编程依赖具备读写文件、跑命令与纠错闭环的编程 Agent，离开 Agent 执行体就只剩文本补全。"
     },
     {
       "id": "ai-compared-with-generative-ai",
@@ -2897,6 +3030,20 @@
       "explanation": "上下文检索从候选资料中挑选最终交给模型参考的内容，是检索到生成之间的关键环节。"
     },
     {
+      "id": "context-rot-motivates-context-engineering",
+      "source": "context-rot",
+      "target": "context-engineering",
+      "type": "application",
+      "explanation": "上下文腐烂解释了无脑堆上下文为何翻车，直接驱动团队通过上下文工程做裁剪、压缩与状态隔离。"
+    },
+    {
+      "id": "context-window-precedes-context-rot",
+      "source": "context-window",
+      "target": "context-rot",
+      "type": "prerequisite",
+      "explanation": "明确上下文窗口的硬容量上限后，才能理解为何在远未撞上限时就已出现上下文腐烂与注意力稀释。"
+    },
+    {
       "id": "context-window-precedes-long-context",
       "source": "context-window",
       "target": "long-context",
@@ -2918,11 +3065,25 @@
       "explanation": "版权问题提醒系统在训练、生成和分发内容时处理权利边界，是 AI 安全与治理的一部分。"
     },
     {
+      "id": "cot-vs-reasoning-model",
+      "source": "chain-of-thought",
+      "target": "reasoning-model",
+      "type": "comparison",
+      "explanation": "思维链提示是在提示词里手工要求分步写草稿；推理模型通过强化学习把自我验算与回溯内化进权重。"
+    },
+    {
       "id": "data-governance-applied-to-privacy",
       "source": "data-governance",
       "target": "privacy",
       "type": "application",
       "explanation": "数据治理把数据的收集、访问、保留和删除规则落实下来，是保护隐私的组织基础。"
+    },
+    {
+      "id": "deep-research-applies-multi-agent-system",
+      "source": "deep-research",
+      "target": "multi-agent-system",
+      "type": "application",
+      "explanation": "工业级深度研究常采用主控规划加多个子代理并行检索压缩的架构，兼顾调研广度与主上下文纯净度。"
     },
     {
       "id": "document-parsing-component-of-rag",
@@ -3198,6 +3359,13 @@
       "explanation": "先理解语言模型如何预测下一个 Token，才能理解它为何会生成流畅但错误的内容。"
     },
     {
+      "id": "llm-precedes-reasoning-model",
+      "source": "large-language-model",
+      "target": "reasoning-model",
+      "type": "prerequisite",
+      "explanation": "理解通用大语言模型的快思考概率续写后，才能看懂推理模型如何通过测试时计算换取复杂逻辑准确率。"
+    },
+    {
       "id": "long-context-compared-with-fine-tuning",
       "source": "fine-tuning",
       "target": "long-context",
@@ -3245,6 +3413,13 @@
       "target": "large-language-model",
       "type": "application",
       "explanation": "模型服务把训练完成的大语言模型以可调用方式部署出来，承担并发、延迟和资源管理。"
+    },
+    {
+      "id": "moe-component-of-llm",
+      "source": "mixture-of-experts",
+      "target": "large-language-model",
+      "type": "component",
+      "explanation": "混合专家模型是大语言模型常用的稀疏前馈架构，通过每个 Token 仅激活部分专家控制推理算力成本。"
     },
     {
       "id": "multi-agent-system-compared-with-workflow-automation",
@@ -3310,6 +3485,13 @@
       "explanation": "先理解输入如何试图覆盖系统指令，才能看清 AI 应用为什么需要权限、隔离和人工干预。"
     },
     {
+      "id": "prompt-precedes-chain-of-thought",
+      "source": "prompt",
+      "target": "chain-of-thought",
+      "type": "prerequisite",
+      "explanation": "掌握提示词如何约束输出后，才能利用思维链提示引导普通模型先写出中间推理步骤再落最终结论。"
+    },
+    {
       "id": "prompt-precedes-structured-output",
       "source": "prompt",
       "target": "structured-output",
@@ -3336,6 +3518,13 @@
       "target": "retrieval",
       "type": "component",
       "explanation": "查询改写先把用户的口语问题整理成更适合搜索的形式，再交给检索系统扩大命中机会。"
+    },
+    {
+      "id": "rag-precedes-deep-research",
+      "source": "retrieval-augmented-generation",
+      "target": "deep-research",
+      "type": "prerequisite",
+      "explanation": "深度研究把单轮 RAG 扩展为多轮动态规划、并行检索与冲突核查的异步报告生成工作流。"
     },
     {
       "id": "rate-limiting-component-of-model-serving",
@@ -3666,6 +3855,22 @@
         "explanation": "把做法写清楚并沉淀下来，才能进一步判断哪些步骤适合由规则和工具稳定自动执行。"
       }
     ],
+    "agent-to-agent": [
+      {
+        "edgeId": "a2a-applied-in-multi-agent-system",
+        "neighbor": "multi-agent-system",
+        "type": "application",
+        "direction": "outgoing",
+        "explanation": "当多智能体协作跨越部门或云厂商边界需要黑盒隔离时，A2A 协议为跨系统发现与异步派单提供统一接口。"
+      },
+      {
+        "edgeId": "a2a-vs-mcp",
+        "neighbor": "model-context-protocol",
+        "type": "comparison",
+        "direction": "symmetric",
+        "explanation": "MCP 解决单个 Agent 垂直连接工具与数据的标准；A2A 解决跨服务、跨厂商独立 Agent 水平委派任务的标准。"
+      }
+    ],
     "agentic-workflow": [
       {
         "edgeId": "langchain-compared-with-agentic-workflow",
@@ -3797,11 +4002,25 @@
         "explanation": "工具调用是 Agent 与外部世界互动的关键组件，但单独的工具调用还不等于完整 Agent。"
       },
       {
+        "edgeId": "ai-agent-precedes-multi-agent-system",
+        "neighbor": "multi-agent-system",
+        "type": "prerequisite",
+        "direction": "outgoing",
+        "explanation": "先跑稳单个 AI Agent 的工具与规划闭环，才值得按上下文隔离与并行互审需求拆分多智能体或子代理。"
+      },
+      {
         "edgeId": "ai-agent-precedes-tool-use",
         "neighbor": "tool-use",
         "type": "prerequisite",
         "direction": "outgoing",
         "explanation": "先理解 Agent 需要围绕目标循环行动，再看工具调用如何让模型获得读取和执行外部动作的能力。"
+      },
+      {
+        "edgeId": "ai-agent-precedes-vibe-coding",
+        "neighbor": "vibe-coding",
+        "type": "prerequisite",
+        "direction": "outgoing",
+        "explanation": "氛围编程依赖具备读写文件、跑命令与纠错闭环的编程 Agent，离开 Agent 执行体就只剩文本补全。"
       }
     ],
     "ai-application": [],
@@ -3995,6 +4214,22 @@
     ],
     "business-model": [],
     "canary-release": [],
+    "chain-of-thought": [
+      {
+        "edgeId": "cot-vs-reasoning-model",
+        "neighbor": "reasoning-model",
+        "type": "comparison",
+        "direction": "symmetric",
+        "explanation": "思维链提示是在提示词里手工要求分步写草稿；推理模型通过强化学习把自我验算与回溯内化进权重。"
+      },
+      {
+        "edgeId": "prompt-precedes-chain-of-thought",
+        "neighbor": "prompt",
+        "type": "prerequisite",
+        "direction": "incoming",
+        "explanation": "掌握提示词如何约束输出后，才能利用思维链提示引导普通模型先写出中间推理步骤再落最终结论。"
+      }
+    ],
     "citation-generation": [
       {
         "edgeId": "citation-generation-applied-to-groundedness",
@@ -4055,6 +4290,13 @@
     "context-compression": [],
     "context-engineering": [
       {
+        "edgeId": "context-rot-motivates-context-engineering",
+        "neighbor": "context-rot",
+        "type": "application",
+        "direction": "incoming",
+        "explanation": "上下文腐烂解释了无脑堆上下文为何翻车，直接驱动团队通过上下文工程做裁剪、压缩与状态隔离。"
+      },
+      {
         "edgeId": "context-engineering-applied-to-prompt",
         "neighbor": "prompt",
         "type": "application",
@@ -4085,6 +4327,22 @@
         "explanation": "上下文检索从候选资料中挑选最终交给模型参考的内容，是检索到生成之间的关键环节。"
       }
     ],
+    "context-rot": [
+      {
+        "edgeId": "context-rot-motivates-context-engineering",
+        "neighbor": "context-engineering",
+        "type": "application",
+        "direction": "outgoing",
+        "explanation": "上下文腐烂解释了无脑堆上下文为何翻车，直接驱动团队通过上下文工程做裁剪、压缩与状态隔离。"
+      },
+      {
+        "edgeId": "context-window-precedes-context-rot",
+        "neighbor": "context-window",
+        "type": "prerequisite",
+        "direction": "incoming",
+        "explanation": "明确上下文窗口的硬容量上限后，才能理解为何在远未撞上限时就已出现上下文腐烂与注意力稀释。"
+      }
+    ],
     "context-window": [
       {
         "edgeId": "token-component-of-context-window",
@@ -4092,6 +4350,13 @@
         "type": "component",
         "direction": "incoming",
         "explanation": "上下文窗口的容量以 Token 数量表达，输入、输出和工具信息共同占用这段空间。"
+      },
+      {
+        "edgeId": "context-window-precedes-context-rot",
+        "neighbor": "context-rot",
+        "type": "prerequisite",
+        "direction": "outgoing",
+        "explanation": "明确上下文窗口的硬容量上限后，才能理解为何在远未撞上限时就已出现上下文腐烂与注意力稀释。"
       },
       {
         "edgeId": "context-window-precedes-long-context",
@@ -4139,6 +4404,22 @@
     ],
     "data-ingestion": [],
     "data-protection": [],
+    "deep-research": [
+      {
+        "edgeId": "deep-research-applies-multi-agent-system",
+        "neighbor": "multi-agent-system",
+        "type": "application",
+        "direction": "outgoing",
+        "explanation": "工业级深度研究常采用主控规划加多个子代理并行检索压缩的架构，兼顾调研广度与主上下文纯净度。"
+      },
+      {
+        "edgeId": "rag-precedes-deep-research",
+        "neighbor": "retrieval-augmented-generation",
+        "type": "prerequisite",
+        "direction": "incoming",
+        "explanation": "深度研究把单轮 RAG 扩展为多轮动态规划、并行检索与冲突核查的异步报告生成工作流。"
+      }
+    ],
     "document-chunking": [
       {
         "edgeId": "chunking-component-of-rag",
@@ -4628,6 +4909,13 @@
         "explanation": "大语言模型强调语言建模，多模态人工智能强调处理多种信息类型；一个系统可以同时具备两者。"
       },
       {
+        "edgeId": "moe-component-of-llm",
+        "neighbor": "mixture-of-experts",
+        "type": "component",
+        "direction": "incoming",
+        "explanation": "混合专家模型是大语言模型常用的稀疏前馈架构，通过每个 Token 仅激活部分专家控制推理算力成本。"
+      },
+      {
         "edgeId": "llm-component-of-rag",
         "neighbor": "retrieval-augmented-generation",
         "type": "component",
@@ -4675,6 +4963,13 @@
         "type": "prerequisite",
         "direction": "outgoing",
         "explanation": "明白模型是在当前上下文中预测输出，才能理解提示词为什么会改变结果而不是直接改模型。"
+      },
+      {
+        "edgeId": "llm-precedes-reasoning-model",
+        "neighbor": "reasoning-model",
+        "type": "prerequisite",
+        "direction": "outgoing",
+        "explanation": "理解通用大语言模型的快思考概率续写后，才能看懂推理模型如何通过测试时计算换取复杂逻辑准确率。"
       }
     ],
     "latency": [],
@@ -4724,6 +5019,15 @@
     "lora": [],
     "machine-learning": [],
     "metadata-filtering": [],
+    "mixture-of-experts": [
+      {
+        "edgeId": "moe-component-of-llm",
+        "neighbor": "large-language-model",
+        "type": "component",
+        "direction": "outgoing",
+        "explanation": "混合专家模型是大语言模型常用的稀疏前馈架构，通过每个 Token 仅激活部分专家控制推理算力成本。"
+      }
+    ],
     "model-api": [
       {
         "edgeId": "model-api-precedes-model-serving",
@@ -4748,6 +5052,13 @@
         "type": "comparison",
         "direction": "symmetric",
         "explanation": "Skill 是把「这件事该怎么做」写成可复用的说明书，MCP 是把「工具怎么接进来」标准化的接口约定；一个管做法，一个管通道。"
+      },
+      {
+        "edgeId": "a2a-vs-mcp",
+        "neighbor": "agent-to-agent",
+        "type": "comparison",
+        "direction": "symmetric",
+        "explanation": "MCP 解决单个 Agent 垂直连接工具与数据的标准；A2A 解决跨服务、跨厂商独立 Agent 水平委派任务的标准。"
       },
       {
         "edgeId": "function-calling-compared-with-model-context-protocol",
@@ -4819,11 +5130,32 @@
     ],
     "multi-agent-system": [
       {
+        "edgeId": "a2a-applied-in-multi-agent-system",
+        "neighbor": "agent-to-agent",
+        "type": "application",
+        "direction": "incoming",
+        "explanation": "当多智能体协作跨越部门或云厂商边界需要黑盒隔离时，A2A 协议为跨系统发现与异步派单提供统一接口。"
+      },
+      {
+        "edgeId": "deep-research-applies-multi-agent-system",
+        "neighbor": "deep-research",
+        "type": "application",
+        "direction": "incoming",
+        "explanation": "工业级深度研究常采用主控规划加多个子代理并行检索压缩的架构，兼顾调研广度与主上下文纯净度。"
+      },
+      {
         "edgeId": "multi-agent-system-compared-with-workflow-automation",
         "neighbor": "workflow-automation",
         "type": "comparison",
         "direction": "symmetric",
         "explanation": "多智能体系统让多个角色协作完成任务，工作流自动化强调步骤和规则编排，二者可以组合使用。"
+      },
+      {
+        "edgeId": "ai-agent-precedes-multi-agent-system",
+        "neighbor": "ai-agent",
+        "type": "prerequisite",
+        "direction": "incoming",
+        "explanation": "先跑稳单个 AI Agent 的工具与规划闭环，才值得按上下文隔离与并行互审需求拆分多智能体或子代理。"
       }
     ],
     "multimodal-ai": [
@@ -4953,6 +5285,13 @@
         "explanation": "用户提示词承载当前问题和任务目标，是模型每次交互中最直接的一段输入。"
       },
       {
+        "edgeId": "prompt-precedes-chain-of-thought",
+        "neighbor": "chain-of-thought",
+        "type": "prerequisite",
+        "direction": "outgoing",
+        "explanation": "掌握提示词如何约束输出后，才能利用思维链提示引导普通模型先写出中间推理步骤再落最终结论。"
+      },
+      {
         "edgeId": "large-language-model-precedes-prompt",
         "neighbor": "large-language-model",
         "type": "prerequisite",
@@ -5045,6 +5384,22 @@
         "type": "component",
         "direction": "outgoing",
         "explanation": "限流保护模型服务免于被突发请求压垮，也是控制成本和保障多用户公平性的运行机制。"
+      }
+    ],
+    "reasoning-model": [
+      {
+        "edgeId": "cot-vs-reasoning-model",
+        "neighbor": "chain-of-thought",
+        "type": "comparison",
+        "direction": "symmetric",
+        "explanation": "思维链提示是在提示词里手工要求分步写草稿；推理模型通过强化学习把自我验算与回溯内化进权重。"
+      },
+      {
+        "edgeId": "llm-precedes-reasoning-model",
+        "neighbor": "large-language-model",
+        "type": "prerequisite",
+        "direction": "incoming",
+        "explanation": "理解通用大语言模型的快思考概率续写后，才能看懂推理模型如何通过测试时计算换取复杂逻辑准确率。"
       }
     ],
     "red-teaming": [
@@ -5266,6 +5621,13 @@
         "type": "prerequisite",
         "direction": "incoming",
         "explanation": "RAG 需要把检索结果放入有限上下文，理解窗口限制才能判断取舍与成本。"
+      },
+      {
+        "edgeId": "rag-precedes-deep-research",
+        "neighbor": "deep-research",
+        "type": "prerequisite",
+        "direction": "outgoing",
+        "explanation": "深度研究把单轮 RAG 扩展为多轮动态规划、并行检索与冲突核查的异步报告生成工作流。"
       },
       {
         "edgeId": "chunking-precedes-rag",
@@ -5535,6 +5897,15 @@
         "type": "prerequisite",
         "direction": "incoming",
         "explanation": "向量数据库存储和检索嵌入向量，先理解 Embedding 才能理解相似度搜索。"
+      }
+    ],
+    "vibe-coding": [
+      {
+        "edgeId": "ai-agent-precedes-vibe-coding",
+        "neighbor": "ai-agent",
+        "type": "prerequisite",
+        "direction": "incoming",
+        "explanation": "氛围编程依赖具备读写文件、跑命令与纠错闭环的编程 Agent，离开 Agent 执行体就只剩文本补全。"
       }
     ],
     "video-generation": [

@@ -1,100 +1,100 @@
 ---
-import SearchForm from '@/components/ui/SearchForm.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { loadProjectContent } from '@/lib/content/io';
-
-const { domains } = await loadProjectContent();
-const popularDomains = domains.filter((domain) => domain.ring === 'core').slice(0, 4);
 ---
 
 <BaseLayout title="页面未找到" description="请求的 AI-Native 页面不存在。">
-  <main id="main-content" class="not-found">
-    <div class="error-code" aria-hidden="true">404</div>
-    <section>
-      <p class="eyebrow">Unknown relation</p>
-      <h1>这条路径还没有连接到概念图谱。</h1>
-      <p>页面可能已经移动，或者对应词条尚未进入当前目录。你可以重新搜索，或返回知识库。</p>
-      <SearchForm compact={true} />
-      <div class="recovery-links">
-        <a href="/">返回首页</a>
-        <a href="/atlas/">返回知识库</a>
+  <main id="main-content" class="not-found-stage">
+    <section class="not-found-card">
+      <p class="not-found-code" aria-hidden="true">404</p>
+      <h1>这个页面已经下线或不存在</h1>
+      <p class="not-found-copy">
+        网站已升级为极简双板块架构，你可以直接回到知识库搜索热词，或打开认知链路从第 1 站顺读。
+      </p>
+      <div class="not-found-actions">
+        <a class="not-found-primary" href="/">返回知识库</a>
+        <a class="not-found-secondary" href="/map/">查看认知链路</a>
       </div>
-      <nav class="popular-domains" aria-label="热门领域">
-        <span class="meta-label">热门领域</span>
-        {popularDomains.map((domain) => <a href={`/atlas/#${domain.id}`}>{domain.shortNameZh}</a>)}
-      </nav>
     </section>
   </main>
 </BaseLayout>
 
 <style>
-  .not-found {
-    min-height: calc(100svh - var(--header-height));
-    display: grid;
-    grid-template-columns: minmax(16rem, 0.34fr) 1fr;
-  }
-  .error-code {
-    display: grid;
-    place-items: center;
-    border-right: 1px solid var(--color-line);
-    color: var(--color-line);
-    font-family: var(--font-display);
-    font-size: 7rem;
-    line-height: 1;
-    writing-mode: vertical-rl;
-  }
-  .not-found section {
-    max-width: 50rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    padding: var(--space-7) var(--page-gutter);
-  }
-  h1 {
-    margin: var(--space-3) 0;
-    font-family: var(--font-display);
-    font-size: 3rem;
-    font-weight: var(--weight-body);
-    line-height: 1.02;
-  }
-  section > p:not(.eyebrow) {
-    max-width: 35rem;
-    margin: 0 0 var(--space-5);
-    color: var(--color-muted);
-    font-size: var(--text-lead);
-  }
-  .recovery-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-4);
-    margin-top: var(--space-4);
-  }
-  .recovery-links a,
-  .popular-domains a {
-    color: var(--color-prerequisite);
-  }
-  .popular-domains {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-top: var(--space-6);
-    border-top: 1px solid var(--color-line);
-    padding-top: var(--space-3);
-  }
-  .popular-domains span {
-    width: 100%;
+  .not-found-stage {
+    width: min(calc(100% - 2rem), 42rem);
+    margin: var(--space-6) auto var(--space-7);
   }
 
-  @media (max-width: 620px) {
-    .not-found {
-      grid-template-columns: 1fr;
-    }
-    .error-code {
-      min-height: 10rem;
-      border-right: 0;
-      border-bottom: 1px solid var(--color-line);
-      font-size: 7rem;
-      writing-mode: horizontal-tb;
-    }
+  .not-found-card {
+    padding: clamp(2rem, 5vw, 3rem);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-panel);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+  }
+
+  .not-found-code {
+    margin: 0;
+    color: var(--color-accent);
+    font-family: var(--font-mono);
+    font-size: 3.5rem;
+    font-weight: var(--weight-display);
+    line-height: 1;
+  }
+
+  h1 {
+    margin: var(--space-3) 0 var(--space-2);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: var(--weight-display);
+    color: var(--color-ink);
+  }
+
+  .not-found-copy {
+    margin: 0 auto var(--space-5);
+    max-width: 32rem;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+  }
+
+  .not-found-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .not-found-primary,
+  .not-found-secondary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.65rem;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .not-found-primary {
+    border: 1px solid var(--color-accent);
+    background: var(--color-accent);
+    color: #ffffff;
+    font-weight: var(--weight-display);
+  }
+
+  .not-found-primary:hover {
+    background: var(--color-accent-strong);
+  }
+
+  .not-found-secondary {
+    border: 1px solid var(--color-line);
+    background: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  .not-found-secondary:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent-strong);
   }
 </style>

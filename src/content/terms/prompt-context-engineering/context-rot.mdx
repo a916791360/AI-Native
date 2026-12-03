@@ -1,0 +1,95 @@
+---
+id: context-rot
+nameZh: 上下文腐烂
+nameEn: Context Rot
+abbreviations: []
+aliases:
+  - value: 长上下文衰减
+    language: zh-CN
+  - value: 上下文退化
+    language: zh-CN
+summary: 随着输入上下文不断变长，模型召回精准度、指令遵循与推理稳定性显著下滑的现象，即使远未触及窗口上限。
+domain: prompt-context-engineering
+difficulty: intermediate
+ring: core
+status: verified
+priority: 1
+featured: true
+publishedAt: '2026-12-03'
+updatedAt: '2026-12-03'
+verifiedAt: '2026-12-03'
+sources:
+  - id: chroma-context-rot-2025
+    type: research-institute
+    title: 'Context Rot: How Increasing Input Tokens Impacts LLM Performance'
+    url: https://research.trychroma.com/context-rot
+    publisher: Chroma Research
+    publishedAt: '2025-07-14'
+    accessedAt: '2026-12-03'
+  - id: lost-in-the-middle-paper
+    type: paper
+    title: 'Lost in the Middle: How Language Models Use Long Contexts'
+    url: https://arxiv.org/abs/2307.03172
+    publisher: arXiv
+    publishedAt: '2023-07-06'
+    accessedAt: '2026-12-03'
+chain: 2
+chainRole: core
+boundaries:
+  solves: 揭示“窗口标称支持 100 万 Token ≠ 填满依然好用”的真实退化规律，倒逼团队做上下文裁剪、压缩与状态隔离。
+  notSolves: 它描述的是性能退化现象而非修复方案本身；治理必须依赖上下文工程、检索精排或任务拆分。
+  confusions:
+    - with: context-window
+      difference: 上下文窗口是模型允许塞入的“硬容量上限”；上下文腐烂是指远在撞到上限之前，有效可用质量就已经随长度和噪声悄然崩塌。
+    - with: long-context
+      difference: 长上下文强调模型能吃下多少 Token 的能力标称；上下文腐烂提醒产品人关注“有效上下文窗口”而非营销参数。
+minAction: 约 20 分钟，不写代码。拿一段 200 字关键业务约束放在对话开头，连续追问 15 轮无关细节或塞入 2 万字历史日志后，再测模型是否还严格遵守开头那条禁止项。
+---
+
+<h2 id="what-it-is">它是什么</h2>
+
+上下文腐烂是指**输入给模型的上下文越长、混入的历史噪声越多，模型提取关键事实、遵守规则和做复杂推理的能力就越显著下降的现象**——它不是“超长报错”，而是一种静默的质量滑坡。
+
+可以把它想象成往办公桌上不断叠文件：即便你的桌面理论面积能堆 500 份文件（上下文窗口），堆到第 60 份时，你找中间那张关键报价单的速度和准确度就已经断崖下跌了。
+
+<h2 id="why-it-matters">为什么需要它</h2>
+
+许多 AI 产品团队看到模型厂商宣传「支持 200K / 1M 长上下文」，就误以为“以后不用做 RAG、也不用管对话历史压缩了，全塞进去就行”。实际跑进生产后，Agent 聊到第 10 轮开始忘掉系统规则、被早期的试错报错带偏、或者在成堆相似文档里张冠李戴。理解上下文腐烂，能帮产品经理在方案评审阶段直接否决“无脑全量塞上下文”的偷懒设计。
+
+<h2 id="how-it-works">它如何工作</h2>
+
+上下文腐烂主要由三类叠加效应引发：
+
+- **注意力稀释**：Transformer 自注意力需要让每个新 Token 与之前全部 Token 交互，上下文拉长后，无关干扰项瓜分了注意力权重，关键指令不再突出。
+- **位置偏置（中间遗忘）**：模型对上下文开头和结尾的信息提取更稳，埋在长文中段的关键条件最容易被漏读。
+- **语义干扰与旧错污染**：多轮 Agent 任务里，早期失败的报错日志、废弃方案与干扰片段留在对话里，会不断诱导后续生成重复犯错。
+
+<h2 id="confusions">必须澄清的误会</h2>
+
+**上下文腐烂 ≠ 超出上下文窗口。** 超过窗口上限会被接口直接截断或报错，一眼可见；上下文腐烂往往发生在窗口只用了 20%–40% 时，输出依旧流畅，但关键约束悄悄失效，极具隐蔽性。
+
+**上下文腐烂 ≠ 大海捞针测试满分就没问题。** 传统“大海捞针（NIAH）”只考模型能不能原样找出一句孤立暗号；真实业务里往往存在多段措辞相似、时间版本冲突的干扰文档，Chroma 2025 年的系统实测证明，只要出现语义干扰项，主流模型的准确率会随输入增长显著下滑。
+
+<h2 id="example">真实例子</h2>
+
+2025 年 7 月 Chroma Research 对 18 个主流商用与开源模型做长上下文对比实验，发现即便在同一模型标称窗口之内，随着输入长度和语义干扰项增加，准确度普遍出现非均匀退化。在实际 AI 编程与客服 Agent 落地中，成熟团队因此引入**“定期压缩（Compaction）+ 子任务隔离（Subagent）”**：一轮探索完成后把 3 万字过程日志提炼成 500 字结论，再开干净上下文继续执行。
+
+<h2 id="tradeoffs">适合与不适合</h2>
+
+**需要重点防治理的场景**：超过 10 轮的复杂 Agent 工具调用、把多份历史版本制度文档同时喂给模型、或要求 100% 严格遵守开头格式/风控禁令的生产任务。
+
+**不必过度焦虑的场景**：单轮短文档总结（几千字以内）、一次性阅读单篇结构清晰的文章提取要点。
+
+<h2 id="try-it">亲自试一下</h2>
+
+约 20 分钟，不写代码。在任意 AI 对话窗口开头写 3 条强约束（例如“金额一律保留两位小数、严禁提及某竞品名、输出必须用 JSON”），随后连续粘贴 3 份共约 2 万字的长杂文并追问 10 轮，再触发核心任务。**观察点是第几轮开始第一条约束被静默破坏，以及新开干净会话只带摘要后质量是否立刻回弹。**
+
+<h2 id="next">接下来学什么</h2>
+
+看清了“堆越多越烂”的病根，马上进入 [上下文工程](/terms/context-engineering/) 学习如何主动裁剪与编排上下文，并结合 [多智能体系统](/terms/multi-agent-system/) 理解为什么用子代理隔离长过程日志能有效对抗上下文腐烂。
+
+<h2 id="sources-and-revisions">来源与修订</h2>
+
+核心实证数据参考 Chroma Research 的 **Context Rot: How Increasing Input Tokens Impacts LLM Performance**（2025-07-14）与斯坦福大学等机构提出的 **Lost in the Middle: How Language Models Use Long Contexts**（arXiv 2307.03172，2023-07-06）。
+
+修订日期 2026-12-03：作为第 2 站核心热词新建，明确“标称窗口”与“有效稳定窗口”之间的产品治理边界。

@@ -84,20 +84,6 @@ for (const station of project.chain) {
   }
 }
 
-// 阅读路线是「展开清单」，它引用的词条读者会真的走过去。
-for (const route of project.routes) {
-  for (const chapter of route.data.chapters) {
-    for (const step of chapter.terms) {
-      if (deprecatedIds.has(step.id)) {
-        problems.push(
-          `[DEP_IN_ROUTE] src/content/routes/${route.data.id}.mdx: 章节「${chapter.title}」引用了` +
-            ` ${step.id}，但它已被废弃。请改指它的 replacedBy，或从路线里移除。`,
-        );
-      }
-    }
-  }
-}
-
 // 领域不能空：领域是目录的骨架，一格全空比多留一个入口更糟。
 const selectablePerDomain = new Map<string, number>();
 for (const { data } of project.terms) {

@@ -1,15 +1,18 @@
 {
-  "version": 1,
-  "capturedAt": "2026-09-30",
+  "version": 2,
+  "capturedAt": "2026-12-03",
   "regressionThreshold": 0.15,
   "absoluteLimits": {
+    "homeInitialJavaScriptBytes": 25600,
+    "mapInitialJavaScriptBytes": 25600,
+    "workbenchDataGzipBytes": 66560,
     "largestImageBytes": 307200
   },
   "metrics": {
-    "homeInitialJavaScriptBytes": 2307,
-    "homeCssBytes": 38900,
-    "pagefindBytes": 1859363,
-    "graphJavaScriptBytes": 448623,
+    "homeInitialJavaScriptBytes": 14847,
+    "mapInitialJavaScriptBytes": 14847,
+    "homeCssBytes": 28675,
+    "workbenchDataGzipBytes": 58925,
     "largestImageBytes": 121361
   }
 }

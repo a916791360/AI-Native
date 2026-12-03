@@ -1,0 +1,94 @@
+---
+id: deep-research
+nameZh: 深度研究
+nameEn: Deep Research
+abbreviations: []
+aliases:
+  - value: AI 深度调研
+    language: zh-CN
+summary: 让 Agent 自主拆解研究问题、执行多轮检索与网页核查、交叉比对冲突证据并产出带出处长报告的异步工作流范式。
+domain: agents-tool-use-automation
+difficulty: beginner
+ring: core
+status: verified
+priority: 1
+featured: true
+publishedAt: '2026-12-03'
+updatedAt: '2026-12-03'
+verifiedAt: '2026-12-03'
+sources:
+  - id: openai-introducing-deep-research
+    type: official-doc
+    title: Introducing deep research
+    url: https://openai.com/index/introducing-deep-research/
+    publisher: OpenAI
+    publishedAt: '2025-02-02'
+    accessedAt: '2026-12-03'
+  - id: anthropic-multi-agent-research-2025
+    type: engineering-practice
+    title: How we built our multi-agent research system
+    url: https://www.anthropic.com/engineering/multi-agent-research-system
+    publisher: Anthropic
+    publishedAt: '2025-06-13'
+    accessedAt: '2026-12-03'
+chain: 6
+chainRole: core
+boundaries:
+  solves: 把原本需要人花半天翻几十个网页、交叉摘录和整理引用的调研工作，压缩为 5–20 分钟的异步自主调研与溯源报告生成。
+  notSolves: 不保证一手原始数据完整（付费墙、内网库、离线财报抓不到），也无法替代人类对信源权威度和商业结论的最终拍板。
+  confusions:
+    - with: retrieval-augmented-generation
+      difference: 常规 RAG 通常是“搜一次 Top-K 片段 → 立刻生成回答”的单轮快响应；Deep Research 是“规划问题 → 多轮递进搜索 → 根据新线索追查 → 交叉核验”的长耗时迭代流程。
+    - with: ai-agent
+      difference: AI Agent 是通用能力范式；Deep Research 是把推理、搜索工具、子代理并行检索与报告合成沉淀下来的代表性产品形态。
+minAction: 约 25 分钟，给任意 Deep Research 产品下达一个你熟悉领域的竞品对比调研题，报告产出后随机抽查其中 5 个核心数字的原始引用链接，统计有多少条出处真实且解读无偏差。
+---
+
+<h2 id="what-it-is">它是什么</h2>
+
+Deep Research（深度研究）是一种**面向复杂信息综合任务的异步研究型 Agent 工作流**——它不是“给聊天框加了个联网搜索按钮”，而是模拟人类分析师“列研究提纲 → 分头查资料 → 发现缺口继续深挖 → 汇总带引用报告”的完整多轮过程。
+
+一个直观对比：普通联网搜索像“帮我顺手百度一下某公司去年营收”，3 秒给结论；Deep Research 像“给你 15 分钟，把这 5 家竞品的定价页、财报、技术文档和用户吐槽翻一遍，给我一份带每条数据出处的对比简报”。
+
+<h2 id="why-it-matters">为什么需要它</h2>
+
+单轮检索问答遇到开放式商业问题（如市场进入评估、政策法规比对、技术方案选型）时，一次检索往往只能命中浅层摘要，后续真正决定判断的细节藏在第二、第三跳线索里。Deep Research 证明了一类极具商业价值的 AI 产品交互范式：**用户愿意为了显著更高的信息完整度与可核查性，接受从“秒回”变成“等 5–15 分钟异步交付”**。
+
+<h2 id="how-it-works">它如何工作</h2>
+
+工业级 Deep Research 系统（例如 OpenAI Deep Research、Gemini Deep Research 与 Anthropic 多代理研究架构）通常由四个阶段串联：
+
+- **需求澄清与计划拆解**：先向用户反问边界条件（地区、时间范围、关注维度），再把大问题拆成 3–8 个并行子课题。
+- **多轮迭代检索与子代理并行**：主协调者派出多个轻量检索分支同时查公开网页、文档或企业知识库，遇到新名词或数据矛盾时动态追加下一轮查询。
+- **上下文压缩与证据沉淀**：每个子分支只把精炼后的关键事实与原始 URL 回传，防止几十篇长网页把主上下文撑烂（对抗 [上下文腐烂](/terms/context-rot/)）。
+- **结构化合成与溯源校验**：综合生成长篇报告，并为每条关键论断绑定可点击的原始信源链接。
+
+<h2 id="confusions">必须澄清的误会</h2>
+
+**Deep Research ≠ 单轮联网搜索 / 普通 RAG。** 普通联网问答只做 1 次查询就写答案，回答速度在几秒内但深度浅；Deep Research 会动态改写查询几十次、读完数十份资料后才落笔，Token 消耗往往是普通对话的 10–30 倍。
+
+**Deep Research ≠ 引用了链接就等于 100% 准确。** 它依然可能把某篇过时自媒体博客当权威信源，或者把 A 年的数据张冠李戴套到 B 指标上；真正的价值在于“把你的核查时间从 4 小时压到 15 分钟”，而不是免除你的核查责任。
+
+<h2 id="example">真实例子</h2>
+
+2025 年 6 月 Anthropic 公开其多智能体 Deep Research 系统的工程复盘：采用“主代理规划 + 多子代理并行检索”架构后，在内部复杂调研评测集上的表现比单代理高出 90.2%，但也付出了 Token 消耗高达普通对话约 15 倍的代价。这直接印证了一个产品铁律——**只有当任务本身的商业价值远高于几毛到几块钱的算力成本时，深度研究形态才成立**。
+
+<h2 id="tradeoffs">适合与不适合</h2>
+
+**适合的场景**：行业/竞品格局调研、新赛道技术路线摸底、跨多份长法规/白皮书的合规比对、采购选型前的信息尽调。
+
+**不适合的场景**：需要 2 秒内给出简单事实的日常客服、高度依赖未上网内部机密或付费研报数据库的决策、以及预算敏感的低客单价高频查询。
+
+<h2 id="try-it">亲自试一下</h2>
+
+约 25 分钟。选一个你所在行业已经心里有底的真实问题交给 Deep Research 生成报告，完成后**随机点开报告里 5 个关键数字或事实的引用链接逐一核对**。**观察点是：它有没有把低质量营销软文混进结论，以及哪些关键事实因为藏在登录墙或 PDF 表格后被系统漏掉了。**
+
+<h2 id="next">接下来学什么</h2>
+
+理解了异步研究型工作流的价值与成本后，去看第 6 站的 [智能体工作流](/terms/agentic-workflow/) 与 [Agent Skills](/terms/agent-skills/) 学习如何把这类多步能力沉淀复用，再去第 7 站看 [依据性](/terms/groundedness/) 了解如何自动化验收引用到底是不是真的。
+
+<h2 id="sources-and-revisions">来源与修订</h2>
+
+产品范式定义参考 OpenAI 官方文章 **Introducing deep research**（2025-02-02）；多子代理并行架构、上下文压缩与 15× Token 成本实测数据参考 Anthropic 工程博客 **How we built our multi-agent research system**（2025-06-13）。
+
+修订日期 2026-12-03：作为第 6 站核心热词新建，明确 Deep Research 与常规 RAG 联网问答的耗时、成本与核查边界。

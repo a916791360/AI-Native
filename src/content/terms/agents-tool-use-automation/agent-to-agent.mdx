@@ -1,0 +1,96 @@
+---
+id: agent-to-agent
+nameZh: A2A 智能体协作协议
+nameEn: Agent2Agent Protocol
+abbreviations:
+  - A2A
+aliases:
+  - value: Agent-to-Agent Protocol
+    language: en
+  - value: 智能体间协议
+    language: zh-CN
+summary: 规定不同厂商、不同框架构建的 AI Agent 如何互相发现能力、委派长耗时任务并同步进度的开放通信协议。
+domain: agents-tool-use-automation
+difficulty: intermediate
+ring: core
+status: verified
+priority: 1
+featured: true
+publishedAt: '2026-12-03'
+updatedAt: '2026-12-03'
+verifiedAt: '2026-12-03'
+sources:
+  - id: google-a2a-announcement-2025
+    type: official-doc
+    title: 'Announcing the Agent2Agent Protocol (A2A)'
+    url: https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/
+    publisher: Google Developers
+    publishedAt: '2025-04-09'
+    accessedAt: '2026-12-03'
+  - id: a2a-protocol-spec
+    type: standard
+    title: Agent2Agent (A2A) Protocol Specification
+    url: https://a2a-protocol.org/latest/specification/
+    publisher: Linux Foundation / A2A Project
+    accessedAt: '2026-12-03'
+chain: 5
+chainRole: core
+boundaries:
+  solves: 打通跨团队、跨供应商独立部署的 Agent 孤岛，让它们在不暴露内部提示词与私有工具的前提下按标准格式互相委派任务。
+  notSolves: 不替代单个 Agent 连接本地工具/数据库的协议（那是 MCP 的职责），也不自动解决跨组织法律责任与计费结算。
+  confusions:
+    - with: model-context-protocol
+      difference: MCP 是“垂直接入”——把工具与数据源插到一个 Agent 上；A2A 是“水平协作”——让两个独立自治的 Agent 之间发任务、追进度、交成果。两者互补而非竞品。
+    - with: multi-agent-system
+      difference: 多智能体系统可以在同一进程/同一框架内直接用代码调度；A2A 解决的是跨服务、跨厂商、异构框架的远程 Agent 互操作标准。
+minAction: 约 20 分钟，阅读 A2A 官方规范里的 Agent Card JSON 示例，对照你公司的 2 个部门系统，画出一张“谁对外暴露哪些能力、哪些内部细节必须隐藏”的边界清单。
+---
+
+<h2 id="what-it-is">它是什么</h2>
+
+A2A（Agent2Agent Protocol）是一套**面向跨系统智能体之间互相发现、派单和交付结果的开放通信协议**——它不是某个多智能体开发框架，而是让不同团队、不同技术栈写出来的独立 Agent 能够“说同一种普通话”的接口标准。
+
+如果把 [MCP](/terms/model-context-protocol/) 比作员工手里连接工具箱的 USB-C 接口，A2A 就是**跨公司协作时的标准工单与名片协议**：法务公司的 AI 助理不需要把自己的内部知识库和提示词交给采购公司的 AI 助理，只需递上一张能力名片，按协议接单、回报进度并交付审定后的成果物。
+
+<h2 id="why-it-matters">为什么需要它</h2>
+
+随着企业各个业务线和外部 SaaS 厂商各自推出专属 Agent（招聘 Agent、财务审批 Agent、CRM 销售 Agent），组织内部很快陷入新的烟囱困境：每个 Agent 都能独立干活，但跨部门流程仍然要靠人复制粘贴中转。A2A 把“给每对 Agent 写定制胶水接口”收敛成统一契约，同时保护各方黑盒状态不外泄。
+
+<h2 id="how-it-works">它如何工作</h2>
+
+A2A 基于 HTTP、JSON-RPC 与 SSE 等成熟 Web 标准，定义了四个核心抽象：
+
+- **Agent Card（能力名片）**：每个远端 Agent 在标准路径暴露一份 JSON 元数据，声明自己擅长什么、支持哪种鉴权方式与输入输出形态，供调用方动态发现。
+- **Client Agent 与 Remote Agent**：发起需求的叫客户端代理，承接执行的叫远端代理，两者作为对等黑盒通信，不共享内部内存或私有工具。
+- **Task 生命周期**：原生支持几秒到数天不等的异步长任务（`submitted → working → input-required → completed`），中途如需补充人工确认，可显式挂起并回传追问。
+- **Artifact（交付产物）**：不仅传纯文本，还支持结构化 JSON、表格、文件或交互表单片段作为标准成果返回。
+
+<h2 id="confusions">必须澄清的误会</h2>
+
+**A2A ≠ MCP 的替代品。** 这是业界最常问的误会。MCP 管的是“Agent 怎么标准化地接数据库、文件、API 等确定性工具”；A2A 管的是“一个具备自主规划能力的 Agent 怎么把整段任务委派给另一个黑盒 Agent”。真实企业架构往往同时用两者：每个 Agent 内部靠 MCP 接自家工具，外部靠 A2A 互相协作。
+
+**A2A ≠ 自己项目里拆两个子 Agent 就必须上的重协议。** 如果你只是在同一个应用代码库里让“检索 Agent”和“写作 Agent”配合，进程内函数调用或框架编排更轻更快；只有跨越团队边界、跨云服务商或需要黑盒隔离时，A2A 才物有所值。
+
+<h2 id="example">真实例子</h2>
+
+2025 年 4 月 Google 联合 50 余家企业伙伴发布 A2A 规范，并随后捐赠给 Linux Foundation 托管演进。典型企业落地场景是跨系统招聘流：HR 主 Agent 通过 A2A 发现候选人筛选服务商的 Remote Agent，派发岗位要求；对方异步完成简历初筛并在遇到薪资倒挂边界时返回 `input-required` 暂停等待人类确认，最终再通过 A2A 把面试安排交给日历 Agent 执行，全程不暴露任何一方的私有提示词或内部数据库直连权限。
+
+<h2 id="tradeoffs">适合与不适合</h2>
+
+**适合的场景**：大型企业跨部门异构 Agent 协同、SaaS 厂商希望自家 Agent 能被客户主控台即插即用调用、以及包含人工审批挂起的长耗时异步委派任务。
+
+**不适合的场景**：单团队单仓库内的内部子代理拆分、要求毫秒级同步返回的高频低延迟接口、或只需要调一个确定性外部工具（直接用 MCP 或普通 REST API）。
+
+<h2 id="try-it">亲自试一下</h2>
+
+约 20 分钟。打开 A2A 官方规范中的 `Agent Card` 结构定义，挑你业务里两个分属不同团队的环节（例如“法务审合同”和“商务报价”），写一份简化版能力名片草稿。**观察点是：哪些信息必须公开让对方能派单，哪些内部规则和工具绝不能暴露给调用方——能划清这条线，才算真正需要 A2A。**
+
+<h2 id="next">接下来学什么</h2>
+
+把第 5 站「给接口」的两块拼图合在一起读：对比 [模型上下文协议（MCP）](/terms/model-context-protocol/) 与 [函数调用](/terms/function-calling/)，再回到第 4 站看 [多智能体系统](/terms/multi-agent-system/) 理解进程内协作与跨系统协作的取舍。
+
+<h2 id="sources-and-revisions">来源与修订</h2>
+
+协议设计定位与生态背景参考 Google Developers 官方发布说明 **Announcing the Agent2Agent Protocol (A2A)**（2025-04-09），Agent Card、Task 状态机与 Artifact 结构参考 Linux Foundation 托管的 **Agent2Agent (A2A) Protocol Specification**（访问于 2026-12-03）。
+
+修订日期 2026-12-03：作为第 5 站核心热词新建，明确 A2A 与 MCP 垂直/水平互补关系及跨组织黑盒协作边界。

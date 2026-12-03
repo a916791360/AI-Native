@@ -102,6 +102,40 @@
       ]
     },
     {
+      "id": "agent-to-agent",
+      "url": "/terms/agent-to-agent/",
+      "nameZh": "A2A 智能体协作协议",
+      "nameEn": "Agent2Agent Protocol",
+      "abbreviations": [
+        "A2A"
+      ],
+      "aliases": [
+        {
+          "value": "Agent-to-Agent Protocol",
+          "language": "en"
+        },
+        {
+          "value": "智能体间协议",
+          "language": "zh-CN"
+        }
+      ],
+      "summary": "规定不同厂商、不同框架构建的 AI Agent 如何互相发现能力、委派长耗时任务并同步进度的开放通信协议。",
+      "domain": "agents-tool-use-automation",
+      "domainNameZh": "Agent、工具调用与自动化",
+      "difficulty": "intermediate",
+      "ring": "core",
+      "status": "verified",
+      "priority": 1,
+      "featured": true,
+      "searchKeys": [
+        "a2a 智能体协作协议",
+        "agent2agent protocol",
+        "a2a",
+        "agent-to-agent protocol",
+        "智能体间协议"
+      ]
+    },
+    {
       "id": "agentic-workflow",
       "url": "/terms/agentic-workflow/",
       "nameZh": "Agent 工作流",
@@ -568,6 +602,35 @@
       ]
     },
     {
+      "id": "chain-of-thought",
+      "url": "/terms/chain-of-thought/",
+      "nameZh": "思维链提示",
+      "nameEn": "Chain-of-Thought Prompting",
+      "abbreviations": [
+        "CoT"
+      ],
+      "aliases": [
+        {
+          "value": "思维链",
+          "language": "zh-CN"
+        }
+      ],
+      "summary": "通过在提示词中要求或示范分步推演过程，让模型把复杂计算与逻辑判断拆成中间步骤再下结论的方法。",
+      "domain": "prompt-context-engineering",
+      "domainNameZh": "提示词与上下文工程",
+      "difficulty": "beginner",
+      "ring": "core",
+      "status": "verified",
+      "priority": 1,
+      "featured": true,
+      "searchKeys": [
+        "思维链提示",
+        "chain-of-thought prompting",
+        "cot",
+        "思维链"
+      ]
+    },
+    {
       "id": "citation-generation",
       "url": "/terms/citation-generation/",
       "nameZh": "引用生成",
@@ -653,18 +716,29 @@
       "nameZh": "计算机操作",
       "nameEn": "Computer Use",
       "abbreviations": [],
-      "aliases": [],
-      "summary": "AI 通过识别界面并执行点击、输入或滚动等操作来完成计算机任务的能力。",
+      "aliases": [
+        {
+          "value": "电脑操控",
+          "language": "zh-CN"
+        },
+        {
+          "value": "GUI Agent",
+          "language": "zh-CN"
+        }
+      ],
+      "summary": "让多模态 Agent 直接通过截图识别桌面界面并输出鼠标点击、键盘输入与滚动指令，接管没有 API 的图形软件。",
       "domain": "agents-tool-use-automation",
       "domainNameZh": "Agent、工具调用与自动化",
       "difficulty": "intermediate",
       "ring": "core",
       "status": "verified",
       "priority": 1,
-      "featured": false,
+      "featured": true,
       "searchKeys": [
         "计算机操作",
-        "computer use"
+        "computer use",
+        "电脑操控",
+        "gui agent"
       ]
     },
     {
@@ -765,6 +839,37 @@
       "searchKeys": [
         "上下文检索",
         "context retrieval"
+      ]
+    },
+    {
+      "id": "context-rot",
+      "url": "/terms/context-rot/",
+      "nameZh": "上下文腐烂",
+      "nameEn": "Context Rot",
+      "abbreviations": [],
+      "aliases": [
+        {
+          "value": "长上下文衰减",
+          "language": "zh-CN"
+        },
+        {
+          "value": "上下文退化",
+          "language": "zh-CN"
+        }
+      ],
+      "summary": "随着输入上下文不断变长，模型召回精准度、指令遵循与推理稳定性显著下滑的现象，即使远未触及窗口上限。",
+      "domain": "prompt-context-engineering",
+      "domainNameZh": "提示词与上下文工程",
+      "difficulty": "intermediate",
+      "ring": "core",
+      "status": "verified",
+      "priority": 1,
+      "featured": true,
+      "searchKeys": [
+        "上下文腐烂",
+        "context rot",
+        "长上下文衰减",
+        "上下文退化"
       ]
     },
     {
@@ -931,6 +1036,32 @@
       "searchKeys": [
         "数据保护",
         "data protection"
+      ]
+    },
+    {
+      "id": "deep-research",
+      "url": "/terms/deep-research/",
+      "nameZh": "深度研究",
+      "nameEn": "Deep Research",
+      "abbreviations": [],
+      "aliases": [
+        {
+          "value": "AI 深度调研",
+          "language": "zh-CN"
+        }
+      ],
+      "summary": "让 Agent 自主拆解研究问题、执行多轮检索与网页核查、交叉比对冲突证据并产出带出处长报告的异步工作流范式。",
+      "domain": "agents-tool-use-automation",
+      "domainNameZh": "Agent、工具调用与自动化",
+      "difficulty": "beginner",
+      "ring": "core",
+      "status": "verified",
+      "priority": 1,
+      "featured": true,
+      "searchKeys": [
+        "深度研究",
+        "deep research",
+        "ai 深度调研"
       ]
     },
     {
@@ -1903,6 +2034,35 @@
       ]
     },
     {
+      "id": "mixture-of-experts",
+      "url": "/terms/mixture-of-experts/",
+      "nameZh": "混合专家模型",
+      "nameEn": "Mixture of Experts",
+      "abbreviations": [
+        "MoE"
+      ],
+      "aliases": [
+        {
+          "value": "混合专家",
+          "language": "zh-CN"
+        }
+      ],
+      "summary": "在推理时由路由网络为每个 Token 仅激活一小部分专家子网络的稀疏模型架构，以大总参量换知识容量、以小激活量控算力成本。",
+      "domain": "large-language-models-generative-ai",
+      "domainNameZh": "大语言模型与生成式 AI",
+      "difficulty": "intermediate",
+      "ring": "core",
+      "status": "verified",
+      "priority": 1,
+      "featured": true,
+      "searchKeys": [
+        "混合专家模型",
+        "mixture of experts",
+        "moe",
+        "混合专家"
+      ]
+    },
+    {
       "id": "model-api",
       "url": "/terms/model-api/",
       "nameZh": "模型 API",
@@ -2006,23 +2166,60 @@
       ]
     },
     {
+      "id": "multi-agent-system",
+      "url": "/terms/multi-agent-system/",
+      "nameZh": "多智能体系统",
+      "nameEn": "Multi-Agent System",
+      "abbreviations": [],
+      "aliases": [
+        {
+          "value": "多智能体",
+          "language": "zh-CN"
+        },
+        {
+          "value": "Subagent",
+          "language": "en"
+        }
+      ],
+      "summary": "把复杂任务拆解给多个职责隔离、拥有独立上下文窗口的 Agent 或子代理协作完成，用并行探索与角色互审提升上限。",
+      "domain": "agents-tool-use-automation",
+      "domainNameZh": "Agent、工具调用与自动化",
+      "difficulty": "intermediate",
+      "ring": "core",
+      "status": "verified",
+      "priority": 1,
+      "featured": true,
+      "searchKeys": [
+        "多智能体系统",
+        "multi-agent system",
+        "多智能体",
+        "subagent"
+      ]
+    },
+    {
       "id": "multimodal-ai",
       "url": "/terms/multimodal-ai/",
       "nameZh": "多模态人工智能",
       "nameEn": "Multimodal AI",
       "abbreviations": [],
-      "aliases": [],
-      "summary": "能够处理或生成文本、图像、音频、视频等两种以上信息模态的人工智能系统。",
+      "aliases": [
+        {
+          "value": "多模态模型",
+          "language": "zh-CN"
+        }
+      ],
+      "summary": "在统一模型内联合理解或生成文本、图像、音频与视频等多种信息形态的 AI 系统，让机器不再只读纯文字。",
       "domain": "multimodal-ai",
       "domainNameZh": "多模态",
       "difficulty": "beginner",
       "ring": "core",
       "status": "verified",
       "priority": 1,
-      "featured": false,
+      "featured": true,
       "searchKeys": [
         "多模态人工智能",
-        "multimodal ai"
+        "multimodal ai",
+        "多模态模型"
       ]
     },
     {
@@ -2449,6 +2646,40 @@
       "searchKeys": [
         "限流",
         "rate limiting"
+      ]
+    },
+    {
+      "id": "reasoning-model",
+      "url": "/terms/reasoning-model/",
+      "nameZh": "推理模型",
+      "nameEn": "Reasoning Model",
+      "abbreviations": [
+        "Test-time Compute"
+      ],
+      "aliases": [
+        {
+          "value": "慢思考模型",
+          "language": "zh-CN"
+        },
+        {
+          "value": "深度思考模型",
+          "language": "zh-CN"
+        }
+      ],
+      "summary": "在给出最终答案前主动消耗推理算力生成内部思考链的模型，用更长等待时间换取复杂逻辑与规划准确率。",
+      "domain": "large-language-models-generative-ai",
+      "domainNameZh": "大语言模型与生成式 AI",
+      "difficulty": "beginner",
+      "ring": "core",
+      "status": "verified",
+      "priority": 1,
+      "featured": true,
+      "searchKeys": [
+        "推理模型",
+        "reasoning model",
+        "test-time compute",
+        "慢思考模型",
+        "深度思考模型"
       ]
     },
     {
@@ -3153,6 +3384,32 @@
       ]
     },
     {
+      "id": "vibe-coding",
+      "url": "/terms/vibe-coding/",
+      "nameZh": "氛围编程",
+      "nameEn": "Vibe Coding",
+      "abbreviations": [],
+      "aliases": [
+        {
+          "value": "AI 辅助原型编程",
+          "language": "zh-CN"
+        }
+      ],
+      "summary": "用自然语言向编程 Agent 描述意图、由 AI 主导生成并反复运行修改代码，人只验收结果而不过度逐行手写细节的开发方式。",
+      "domain": "agents-tool-use-automation",
+      "domainNameZh": "Agent、工具调用与自动化",
+      "difficulty": "beginner",
+      "ring": "core",
+      "status": "verified",
+      "priority": 1,
+      "featured": true,
+      "searchKeys": [
+        "氛围编程",
+        "vibe coding",
+        "ai 辅助原型编程"
+      ]
+    },
+    {
       "id": "video-generation",
       "url": "/terms/video-generation/",
       "nameZh": "视频生成",
@@ -3416,26 +3673,6 @@
         "低秩适配",
         "low-rank adaptation",
         "lora"
-      ]
-    },
-    {
-      "id": "multi-agent-system",
-      "url": "/terms/multi-agent-system/",
-      "nameZh": "多智能体系统",
-      "nameEn": "Multi-Agent System",
-      "abbreviations": [],
-      "aliases": [],
-      "summary": "由多个具有不同角色或能力的 Agent 协作完成任务的系统，需要处理通信、冲突和总体控制。",
-      "domain": "agents-tool-use-automation",
-      "domainNameZh": "Agent、工具调用与自动化",
-      "difficulty": "advanced",
-      "ring": "core",
-      "status": "verified",
-      "priority": 2,
-      "featured": false,
-      "searchKeys": [
-        "多智能体系统",
-        "multi-agent system"
       ]
     },
     {

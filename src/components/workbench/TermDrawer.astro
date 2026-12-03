@@ -1,0 +1,31 @@
+---
+/**
+ * 3 分钟体系抽屉（原生 <dialog closedby="any">，遵循 Modern Web Guidance）：
+ * - 不加 role="dialog" / aria-modal / 手写 focus-trap / body overflow:hidden；
+ * - 由 showModal() 提供 Top Layer、inert 背景、Esc 与移动端返回手势关闭及焦点归还；
+ * - 搭配 overscroll-behavior: contain 阻止滚动穿透，移动端采用 88dvh 底部 Sheet。
+ */
+---
+
+<dialog
+  id="wb-term-drawer"
+  class="wb-drawer"
+  {...{ closedby: 'any' } as Record<string, string>}
+  aria-labelledby="wb-drawer-title"
+>
+  <div class="wb-drawer-shell">
+    <header class="wb-drawer-bar">
+      <span class="wb-drawer-meta" data-drawer-meta>3 分钟体系卡</span>
+      <div class="wb-drawer-actions">
+        <a class="wb-drawer-btn" href="/" data-drawer-standalone>独立页 ↗</a>
+        <button type="button" class="wb-drawer-btn" data-drawer-copy>复制链接</button>
+        <button type="button" class="wb-drawer-close" data-drawer-close aria-label="关闭词条抽屉">
+          关闭 ✕
+        </button>
+      </div>
+    </header>
+    <div class="wb-drawer-body" data-drawer-body></div>
+  </div>
+</dialog>
+
+<div class="wb-toast" data-wb-toast role="status" aria-live="polite" hidden></div>
