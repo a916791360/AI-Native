@@ -424,13 +424,23 @@ function setupDrawer(onJump: (termId: string) => void): DrawerController | null 
   });
 
   dialog.addEventListener('close', () => {
+    const savedScrollY = window.scrollY;
     dialog.removeAttribute('data-closing');
     dialog.returnValue = '';
     activeTermId = null;
 
+    const restoreScrollIfJumped = (): void => {
+      window.requestAnimationFrame(() => {
+        if (Math.abs(window.scrollY - savedScrollY) > 1) {
+          window.scrollTo({ top: savedScrollY, behavior: 'instant' });
+        }
+      });
+    };
+
     if (closingFromPopstate) {
       closingFromPopstate = false;
       pushedBySession = false;
+      restoreScrollIfJumped();
       return;
     }
 
@@ -441,6 +451,7 @@ function setupDrawer(onJump: (termId: string) => void): DrawerController | null 
     } else if (currentParam) {
       syncUrl(null, 'replace');
     }
+    restoreScrollIfJumped();
   });
 
   closeBtn?.addEventListener('click', () => {
@@ -672,7 +683,7 @@ export function initKnowledgeWorkbench(): void {
     searchQuery = '';
     if (searchInput) {
       searchInput.value = '';
-      searchInput.focus();
+      searchInput.focus({ preventScroll: true });
     }
     void renderGrid();
   };
@@ -719,7 +730,7 @@ export function initKnowledgeWorkbench(): void {
     void renderGrid();
   }
   if (params.get('focus') === 'search' && searchInput) {
-    searchInput.focus();
+    searchInput.focus({ preventScroll: true });
   }
   if (initialTerm) {
     void openTermById(initialTerm, false);

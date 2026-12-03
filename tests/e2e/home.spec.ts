@@ -32,6 +32,44 @@ test('opens directly into the Knowledge Base hot-term workbench with minimal 2-t
   await expect(page.locator('[data-term-card]')).toHaveCount(47);
 });
 
+test('keeps controls, cards, and viewport geometry completely stable with zero wobble on click', async ({
+  page,
+}) => {
+  await page.goto('/');
+
+  const gutter = await page.evaluate(
+    () => getComputedStyle(document.documentElement).scrollbarGutter,
+  );
+  expect(gutter).toBe('stable');
+
+  const segBefore = await page.locator('.wb-segmented').boundingBox();
+  const pill8Before = await page.locator('[data-kb-station="8"]').evaluate((el) => ({
+    left: (el as HTMLElement).offsetLeft,
+    width: (el as HTMLElement).offsetWidth,
+  }));
+  expect(segBefore).not.toBeNull();
+
+  await page.locator('[data-kb-scope="all"]').click();
+  await page.locator('[data-kb-station="5"]').click();
+
+  const segAfter = await page.locator('.wb-segmented').boundingBox();
+  const pill8After = await page.locator('[data-kb-station="8"]').evaluate((el) => ({
+    left: (el as HTMLElement).offsetLeft,
+    width: (el as HTMLElement).offsetWidth,
+  }));
+  expect(Math.abs(segAfter!.width - segBefore!.width)).toBeLessThanOrEqual(0.5);
+  expect(pill8After.left).toBe(pill8Before.left);
+  expect(pill8After.width).toBe(pill8Before.width);
+
+  // Hovering a card must not shift it vertically
+  const card = page.locator('[data-term-card]').first();
+  const cardBefore = await card.boundingBox();
+  await card.hover();
+  await page.waitForTimeout(200);
+  const cardAfter = await card.boundingBox();
+  expect(Math.abs(cardAfter!.y - cardBefore!.y)).toBeLessThanOrEqual(0.5);
+});
+
 test('filters by the 8 cognitive chain stages cleanly', async ({ page }) => {
   await page.goto('/');
 

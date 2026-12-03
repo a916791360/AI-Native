@@ -12,8 +12,10 @@
 
 html {
   min-width: 320px;
-  /* clip 而不是 hidden：hidden 会让 body 成为滚动容器，粘性元素会失效。 */
+  /* clip 而不是 hidden：hidden 会让 body 成为滚动容器，粘性元素会失效。
+     scrollbar-gutter: stable 永久预留滚动条槽位，避免筛选短列表或开关抽屉时整页左右晃动。 */
   overflow-x: clip;
+  scrollbar-gutter: stable;
   background: var(--color-black);
   color: var(--color-ink);
   font-family: var(--font-body);
@@ -70,8 +72,7 @@ select {
     color var(--transition-fast),
     border-color var(--transition-fast),
     background-color var(--transition-fast),
-    box-shadow var(--transition-fast),
-    transform var(--transition-fast);
+    box-shadow var(--transition-fast);
 }
 
 /* 交互反馈只改颜色与边框，不做全局缩放——满宽的行和卡片一旦缩放，

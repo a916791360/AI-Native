@@ -32,6 +32,16 @@ test('renders 8 compact stations and updates the sticky desktop inspector in-pla
     'href',
     '/terms/model-context-protocol/',
   );
+
+  // Clicking ASCII/CJK term pills must not shift sibling pill X coordinates or inspector box height
+  const inspectorBefore = await inspector.boundingBox();
+  const siblingBefore = await page.locator('[data-map-term="vibe-coding"]').boundingBox();
+  await page.locator('[data-map-term="ai-agent"]').click();
+  await expect(inspector.locator('.insight-title')).toHaveText('AI Agent');
+  const inspectorAfter = await inspector.boundingBox();
+  const siblingAfter = await page.locator('[data-map-term="vibe-coding"]').boundingBox();
+  expect(Math.abs(siblingAfter!.x - siblingBefore!.x)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(inspectorAfter!.height - inspectorBefore!.height)).toBeLessThanOrEqual(0.5);
 });
 
 test('uses bottom-sheet native dialog drawer on mobile viewports without clipping the close button', async ({
