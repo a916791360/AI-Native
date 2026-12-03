@@ -1,5 +1,6 @@
 {
   "name": "ai-native",
+  "description": "面向 AI 产品经理与业务转型者的极简 AI 热词知识库与 8 步认知链路工作台",
   "version": "0.14.0",
   "private": true,
   "type": "module",

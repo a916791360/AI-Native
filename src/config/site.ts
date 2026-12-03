@@ -12,8 +12,9 @@ export function absoluteSiteUrl(pathname: string, origin: string): string {
 
 export const SITE = {
   name: 'AI-Native',
-  description: '面向中文 AI 初学者与产品人的 AI 产品判断力学习系统。',
-  promise: '从理解 AI 概念，到能够判断业务场景并设计可评审的 AI 产品方案。',
+  description:
+    '面向 AI 产品经理与业务转型者的极简 AI 热词工作台：3 分钟听懂核心热词，理清 8 步认知链路与产品落地边界。',
+  promise: '从听懂 AI 热词，到能够判断业务场景并建立可落地的 8 步 AI 产品认知体系。',
   locale: 'zh_CN',
   repositoryUrl: 'https://github.com/a916791360/AI-Native',
   publicOrigin: resolvePublicOrigin(),
